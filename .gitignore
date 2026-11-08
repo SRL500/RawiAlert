@@ -1,0 +1,116 @@
+# =============================================================================
+# Intelligent Mumbai Local Commuter Assistance System (.gitignore)
+# =============================================================================
+
+# --- Environment and Credentials ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.cert
+secrets/
+credentials.json
+
+# --- Python & FastAPI ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+
+# --- Android & Kotlin ---
+*.iml
+.gradle/
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.idea/
+.kotlin/
+
+# Android Build Outputs
+*/build/
+build/
+bin/
+gen/
+out/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Android Keystores & Signing
+*.jks
+*.keystore
+google-services.json
+
+# Android Studio Navigation editor temp files
+.navigation/
+
+# --- Databases & Runtime Artifacts ---
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# --- Logs & Temp ---
+*.log
+logs/
+temp/
+tmp/
+*.tmp
+*.bak
+
+# --- Operating System & IDE Artifacts ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp
+*~
