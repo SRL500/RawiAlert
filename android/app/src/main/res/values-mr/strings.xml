@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">रावी अलर्ट (RawiAlert)</string>
+    <string name="app_tagline">मुंबई लोकल प्रवासी सुरक्षा आणि सहाय्य प्रणाली</string>
+
+    <string name="nav_home">मुख्य</string>
+    <string name="nav_boarding">बोर्डिंग तपासणी</string>
+    <string name="nav_journey">प्रवास रक्षक</string>
+    <string name="nav_disruptions">अडथळे</string>
+    <string name="nav_community">समुदाय</string>
+    <string name="nav_simulation">सिम्युलेशन</string>
+
+    <string name="select_origin">प्रारंभिक स्थानक निवडा</string>
+    <string name="select_destination">गंतव्य स्थानक निवडा</string>
+    <string name="select_service">लोकल ट्रेन निवडा</string>
+    <string name="verify_boarding_btn">बोर्डिंग निर्णयाची पडताळणी करा</string>
+    <string name="boarding_safe_title">ट्रेन आपल्या स्थानकावर थांबेल</string>
+    <string name="boarding_warning_title">सावधान: ट्रेन आपल्या स्थानकावर थांबणार नाही</string>
+    <string name="boarding_warning_desc">ही लोकल आपल्या गंतव्य स्थानकावर थांबत नाही. कृपया यात चढू नका!</string>
+    <string name="slow_train_label">धीमी लोकल (सर्व स्थानकांवर थांबते)</string>
+    <string name="fast_train_label">फास्ट लोकल (काही स्थानके वगळते)</string>
+
+    <string name="start_journey_btn">प्रवास रक्षक सुरू करा</string>
+    <string name="stop_journey_btn">निरीक्षण थांबवा</string>
+    <string name="journey_in_progress">सक्रिय प्रवास निरीक्षण सुरू आहे</string>
+    <string name="distance_remaining">उर्वरित अंतर</string>
+    <string name="approaching_destination_alert">गंतव्य स्थानक जवळ येत आहे!</string>
+    <string name="destination_arrived_alert">गंतव्य स्थानक आले आहे!</string>
+    <string name="missed_stop_alert">सावधान: स्थानक पुढे गेले आहे!</string>
+    <string name="offline_mode_active">ऑफलाइन मोड सक्रिय (इंटरनेटची गरज नाही)</string>
+</resources>

@@ -1,0 +1,78 @@
+[
+  {
+    "scenario_id": "HIST_2026_10_26_KANJURMARG_BHANDUP",
+    "name": "Kanjurmarg-Bhandup Relay Room Fire & Thane OHE Failure (Oct 26, 2026)",
+    "description": "Historical incident reconstruction: Severe signal failure caused by relay room fire between Vikhroli and Bhandup affecting Central Railway Down and Up Through lines, compounded by Overhead Equipment (OHE) wire degradation between Thane and Mulund.",
+    "corridor_id": "CR_MAIN",
+    "incident_timestamp": "2026-10-26T08:15:00+05:30",
+    "severity": "CRITICAL",
+    "source_attribution": "HISTORICAL_RECONSTRUCTION_AND_SIMULATION",
+    "incidents": [
+      {
+        "sub_id": "INC_KJRD_RELAY_01",
+        "type": "RELAY_ROOM_FIRE_SIGNAL_FAILURE",
+        "from_station": "VK",
+        "to_station": "BND",
+        "affected_stations": ["VK", "KJRD", "BND"],
+        "track_affected": "FAST",
+        "severity": "CRITICAL",
+        "status": "CONFIRMED",
+        "speed_restriction_kmh": 0,
+        "is_track_blocked": true,
+        "estimated_delay_min": 60,
+        "description": "Relay room fire triggered automatic failsafe red aspect signals across Vikhroli, Kanjurmarg, and Bhandup sections on Fast lines."
+      },
+      {
+        "sub_id": "INC_TNA_OHE_02",
+        "type": "OHE_LINE_TRIP",
+        "from_station": "MLND",
+        "to_station": "TNA",
+        "affected_stations": ["MLND", "TNA"],
+        "track_affected": "SLOW",
+        "severity": "SEVERE",
+        "status": "CONFIRMED",
+        "speed_restriction_kmh": 15,
+        "is_track_blocked": false,
+        "estimated_delay_min": 35,
+        "description": "OHE wire tensioning failure causing voltage drop; slow trains regulated and running with 15 km/h caution order."
+      }
+    ],
+    "cascading_effects": [
+      {
+        "zone": "CLA_TO_GC",
+        "impact": "Upstream train bunching; average headway increased from 4 mins to 22 mins."
+      },
+      {
+        "zone": "DR_CR_INTERCHANGE",
+        "impact": "Excessive platform overcrowding as passengers divert to Western Railway Dadar via footbridge."
+      }
+    ],
+    "recommended_alternatives": [
+      {
+        "alternative_id": "ALT_METRO1_DIVERSION",
+        "title": "Ghatkopar Metro Line 1 Diversion to Western Line",
+        "steps": [
+          "Detrain at Ghatkopar (CR)",
+          "Transfer to Mumbai Metro Line 1 (Versova-Andheri-Ghatkopar)",
+          "Alight at Andheri Metro Station",
+          "Board Western Railway train towards Borivali/Virar"
+        ],
+        "estimated_time_min": 45,
+        "is_operational": true,
+        "avoids_track_walking": true
+      },
+      {
+        "alternative_id": "ALT_ROAD_FEEDER_LBS",
+        "title": "BEST Bus Feeder via LBS Marg",
+        "steps": [
+          "Exit Ghatkopar or Vikhroli station to LBS Marg",
+          "Board BEST Bus Route 27 or 302 towards Mulund Check Naka / Thane",
+          "Re-enter railway network at Thane Station Platform 1"
+        ],
+        "estimated_time_min": 55,
+        "is_operational": true,
+        "avoids_track_walking": true
+      }
+    ]
+  }
+]

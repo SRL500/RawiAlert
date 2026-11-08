@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">RawiAlert</string>
+    <string name="app_tagline">Intelligent Mumbai Local Commuter Guardian</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_boarding">Boarding</string>
+    <string name="nav_journey">Guardian</string>
+    <string name="nav_disruptions">Disruptions</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_simulation">Simulation</string>
+
+    <!-- Smart Boarding -->
+    <string name="select_origin">Select Origin Station</string>
+    <string name="select_destination">Select Destination Station</string>
+    <string name="select_service">Select Train Service</string>
+    <string name="verify_boarding_btn">Verify Boarding Decision</string>
+    <string name="boarding_safe_title">Service Halts at Destination</string>
+    <string name="boarding_warning_title">WARNING: SERVICE SKIPS YOUR STOP</string>
+    <string name="boarding_warning_desc">This train will NOT halt at your destination. Do not board!</string>
+    <string name="slow_train_label">Slow Local (Stops at all stations)</string>
+    <string name="fast_train_label">Fast Local (Skips intermediate stations)</string>
+
+    <!-- Journey Guardian -->
+    <string name="start_journey_btn">Start Journey Guardian</string>
+    <string name="stop_journey_btn">Stop Monitoring</string>
+    <string name="journey_in_progress">Active Journey Monitoring</string>
+    <string name="distance_remaining">Distance Remaining</string>
+    <string name="approaching_destination_alert">Approaching Destination!</string>
+    <string name="destination_arrived_alert">Arrived at Destination Station!</string>
+    <string name="missed_stop_alert">ALERT: Destination Missed / Overshot!</string>
+    <string name="deviation_alert">Warning: Possible Route Deviation Detected</string>
+    <string name="gps_searching">Acquiring GPS Signal...</string>
+    <string name="gps_tracking_active">Autonomous GPS Tracking Active</string>
+    <string name="offline_mode_active">Offline Mode Active (Zero Internet Required)</string>
+
+    <!-- Disruptions & Simulation -->
+    <string name="disruptions_title">Network Disruption Intelligence</string>
+    <string name="no_active_disruptions">Normal Train Services Operating</string>
+    <string name="alt_route_title">Operational Alternative Routes</string>
+    <string name="simulation_title">Disruption Propagation Simulator</string>
+    <string name="run_kanjurmarg_sim">Run Kanjurmarg-Bhandup Case Study</string>
+    <string name="reset_sim">Reset Simulation</string>
+
+    <!-- Community Reporting -->
+    <string name="report_incident_title">Report Railway Incident</string>
+    <string name="category_overcrowding">Overcrowding</string>
+    <string name="category_delay">Unannounced Delay</string>
+    <string name="category_hazard">Track / Overhead Hazard</string>
+    <string name="submit_report_btn">Submit Verified Report</string>
+    <string name="corroborated_badge">Corroborated by Commuters</string>
+    <string name="unverified_badge">Pending Corroboration</string>
+</resources>

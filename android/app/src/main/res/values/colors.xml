@@ -1,0 +1,12 @@
+<resources>
+    <color name="navy_primary">#0B192C</color>
+    <color name="navy_secondary">#1E3E62</color>
+    <color name="rail_accent">#FF6500</color>
+    <color name="rail_surface">#000000</color>
+    <color name="rail_card_bg">#182333</color>
+    <color name="warning_red">#D32F2F</color>
+    <color name="success_green">#388E3C</color>
+    <color name="caution_yellow">#FFA000</color>
+    <color name="text_high_contrast">#FFFFFF</color>
+    <color name="text_muted">#B0BEC5</color>
+</resources>

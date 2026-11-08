@@ -93,6 +93,7 @@ google-services.json
 .navigation/
 
 # --- Databases & Runtime Artifacts ---
+*.db
 *.sqlite
 *.sqlite3
 *.db-journal

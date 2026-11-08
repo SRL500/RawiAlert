@@ -1,0 +1,168 @@
+package com.rawialert.data.repository
+
+import android.content.Context
+import com.rawialert.data.local.RawiAlertDatabase
+import com.rawialert.data.local.entity.ActiveJourneyEntity
+import com.rawialert.data.local.entity.CorridorEntity
+import com.rawialert.data.local.entity.CorridorStationEntity
+import com.rawialert.data.local.entity.DisruptionEntity
+import com.rawialert.data.local.entity.StationEntity
+import com.rawialert.data.local.entity.StoppingPatternEntity
+import com.rawialert.data.remote.BoardingVerificationRequestDto
+import com.rawialert.data.remote.RawiAlertApiService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+class RailwayRepository(
+    private val database: RawiAlertDatabase,
+    private val context: Context
+) {
+    private val api: RawiAlertApiService by lazy {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        val client = OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .build()
+
+        Retrofit.Builder()
+            .baseUrl("http://10.0.2.2:8000/api/v1/") // Standard Android Emulator to localhost
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(RawiAlertApiService::class.java)
+    }
+
+    val allStations: Flow<List<StationEntity>> = database.stationDao().getAllStations()
+    val allCorridors: Flow<List<CorridorEntity>> = database.corridorDao().getAllCorridors()
+    val activeJourney: Flow<ActiveJourneyEntity?> = database.journeyDao().getActiveJourney()
+    val allDisruptions: Flow<List<DisruptionEntity>> = database.disruptionDao().getAllDisruptions()
+
+    suspend fun ensureDataPopulated() = withContext(Dispatchers.IO) {
+        val count = database.stationDao().getCount()
+        if (count == 0) {
+            // First try remote bootstrap sync, fallback to internal defaults
+            try {
+                val resp = api.getBootstrapPackage()
+                if (resp.isSuccessful && resp.body() != null) {
+                    val pkg = resp.body()!!
+                    val stations = pkg.stations.map {
+                        StationEntity(
+                            stationCode = it.stationCode,
+                            nameEn = it.nameEn,
+                            nameHi = it.nameHi,
+                            nameMr = it.nameMr,
+                            latitude = it.latitude,
+                            longitude = it.longitude,
+                            platformCount = it.platformCount,
+                            isJunction = it.isJunction,
+                            interchangeLinesJson = it.interchangeLines.joinToString(","),
+                            zone = it.zone
+                        )
+                    }
+                    database.stationDao().insertStations(stations)
+
+                    val corridors = pkg.corridors.map {
+                        CorridorEntity(
+                            corridorId = it.corridorId,
+                            name = it.name,
+                            zone = it.zone,
+                            originCode = it.originCode,
+                            destinationCode = it.destinationCode,
+                            totalLengthKm = it.totalLengthKm
+                        )
+                    }
+                    database.corridorDao().insertCorridors(corridors)
+
+                    val corridorStations = mutableListOf<CorridorStationEntity>()
+                    pkg.corridors.forEach { corr ->
+                        corr.stations.forEach { stn ->
+                            corridorStations.add(
+                                CorridorStationEntity(
+                                    corridorId = corr.corridorId,
+                                    stationCode = stn.stationCode,
+                                    sequence = stn.sequence,
+                                    distanceKm = stn.distanceKm
+                                )
+                            )
+                        }
+                    }
+                    database.corridorDao().insertCorridorStations(corridorStations)
+
+                    val patterns = mutableListOf<StoppingPatternEntity>()
+                    pkg.stoppingPatterns.forEach { p ->
+                        p.stops.forEach { s ->
+                            patterns.add(
+                                StoppingPatternEntity(
+                                    serviceCode = p.serviceCode,
+                                    serviceName = p.name,
+                                    corridorId = p.corridorId,
+                                    serviceType = p.serviceType,
+                                    direction = p.direction,
+                                    stationCode = s.stationCode,
+                                    isStopping = s.isStopping
+                                )
+                            )
+                        }
+                    }
+                    database.stoppingPatternDao().insertPatterns(patterns)
+                    return@withContext
+                }
+            } catch (e: Exception) {
+                // Network unavailable during initial launch - insert essential offline station pack
+                seedOfflineDefaults()
+            }
+        }
+    }
+
+    private suspend fun seedOfflineDefaults() {
+        // Essential core offline stations for CR & WR
+        val defaults = listOf(
+            StationEntity("CSMT", "Chhatrapati Shivaji Maharaj Terminus", "छत्रपति शिवाजी महाराज टर्मिनस", "छत्रपती शिवाजी महाराज टर्मिनस", 18.9402, 72.8356, 18, true, "CR_MAIN,CR_HARBOUR", "CR"),
+            StationEntity("BY", "Byculla", "भायखला", "भायखळा", 18.9754, 72.8335, 4, false, "CR_MAIN", "CR"),
+            StationEntity("DR", "Dadar (CR)", "दादर (मध्य)", "दादर (मध्य)", 19.0183, 72.8434, 8, true, "CR_MAIN,WR_MAIN", "CR"),
+            StationEntity("CLA", "Kurla", "कुर्ला", "कुर्ला", 19.0664, 72.8790, 8, true, "CR_MAIN,CR_HARBOUR", "CR"),
+            StationEntity("GC", "Ghatkopar", "घाटकोपर", "घाटकोपर", 19.0864, 72.9081, 5, true, "CR_MAIN,METRO_1", "CR"),
+            StationEntity("VK", "Vikhroli", "विक्रोली", "विक्रोळी", 19.1105, 72.9288, 4, false, "CR_MAIN", "CR"),
+            StationEntity("KJRD", "Kanjurmarg", "कांजुरमार्ग", "कांजूरमार्ग", 19.1264, 72.9365, 4, false, "CR_MAIN", "CR"),
+            StationEntity("BND", "Bhandup", "भांडुप", "भांडुप", 19.1418, 72.9372, 4, false, "CR_MAIN", "CR"),
+            StationEntity("NHU", "Nahur", "नाहूर", "नाहूर", 19.1578, 72.9427, 2, false, "CR_MAIN", "CR"),
+            StationEntity("MLND", "Mulund", "मुलुंड", "मुलुंड", 19.1726, 72.9563, 4, false, "CR_MAIN", "CR"),
+            StationEntity("TNA", "Thane", "ठाणे", "ठाणे", 19.1860, 72.9754, 10, true, "CR_MAIN", "CR"),
+            StationEntity("DI", "Dombivli", "डोंबिवली", "डोंबिवली", 19.2184, 73.0867, 5, false, "CR_MAIN", "CR"),
+            StationEntity("KYN", "Kalyan Junction", "कल्याण जंक्शन", "कल्याण जंक्शन", 19.2364, 73.1306, 8, true, "CR_MAIN", "CR"),
+            StationEntity("CCG", "Churchgate", "चर्चगेट", "चर्चगेट", 18.9322, 72.8264, 4, true, "WR_MAIN", "WR"),
+            StationEntity("MMCT", "Mumbai Central", "मुंबई सेंट्रल", "मुंबई सेंट्रल", 18.9696, 72.8194, 5, true, "WR_MAIN", "WR"),
+            StationEntity("DDR", "Dadar (WR)", "दादर (पश्चिम)", "दादर (पश्चिम)", 19.0178, 72.8427, 7, true, "WR_MAIN,CR_MAIN", "WR"),
+            StationEntity("BA", "Bandra", "बांद्रा", "वांद्रे", 19.0544, 72.8406, 7, true, "WR_MAIN", "WR"),
+            StationEntity("ADH", "Andheri", "अंधेरी", "अंधेरी", 19.1197, 72.8464, 9, true, "WR_MAIN,METRO_1", "WR"),
+            StationEntity("BVI", "Borivali", "बोरीवली", "बोरिवली", 19.2291, 72.8573, 10, true, "WR_MAIN", "WR"),
+            StationEntity("VR", "Virar", "विरार", "विरार", 19.4533, 72.8114, 8, true, "WR_MAIN", "WR")
+        )
+        database.stationDao().insertStations(defaults)
+    }
+
+    suspend fun getStation(code: String): StationEntity? = withContext(Dispatchers.IO) {
+        database.stationDao().getStationByCode(code)
+    }
+
+    suspend fun getStoppingPattern(serviceCode: String): List<StoppingPatternEntity> = withContext(Dispatchers.IO) {
+        database.stoppingPatternDao().getPatternForService(serviceCode)
+    }
+
+    suspend fun startJourney(journey: ActiveJourneyEntity) = withContext(Dispatchers.IO) {
+        database.journeyDao().insertJourney(journey)
+    }
+
+    suspend fun updateJourneyStatus(journeyId: String, status: String) = withContext(Dispatchers.IO) {
+        database.journeyDao().updateStatus(journeyId, status)
+    }
+}
