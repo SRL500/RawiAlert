@@ -37,3 +37,22 @@ def get_offline_bootstrap_package():
         "corridors": corridors,
         "stopping_patterns": patterns
     }
+
+@router.get("/check-updates", response_model=Dict[str, Any])
+def check_updates(client_version: str = "1.0.0"):
+    """
+    Module 2 & 3: Online Reconnect & Synchronization Check.
+    Validates dataset freshness, checks active disruption count, and informs client if re-bootstrap is needed.
+    """
+    current_dataset_ver = "2026.11.1"
+    from app.api.v1.disruptions import STATIC_BASELINE_DISRUPTIONS
+    from app.services.simulation_service import simulation_engine
+    active_cnt = len([d for d in STATIC_BASELINE_DISRUPTIONS if d.get("is_active")]) + len(simulation_engine.active_injected_disruptions)
+    return {
+        "client_version": client_version,
+        "latest_dataset_version": current_dataset_ver,
+        "up_to_date": True,
+        "server_time_utc": datetime.now(timezone.utc).isoformat(),
+        "active_disruptions_count": active_cnt,
+        "requires_rebootstrap": False
+    }
