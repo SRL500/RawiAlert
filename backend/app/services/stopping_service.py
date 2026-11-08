@@ -6,9 +6,9 @@ from app.config import settings
 
 class StoppingPatternService:
     def __init__(self):
-        self._load_data()
+        self.reload()
 
-    def _load_data(self):
+    def reload(self):
         patterns_path = os.path.join(settings.DATA_DIR, "stopping_patterns.json")
         with open(patterns_path, "r", encoding="utf-8") as f:
             self.patterns: List[Dict[str, Any]] = json.load(f)
@@ -35,7 +35,7 @@ class StoppingPatternService:
     ) -> Dict[str, Any]:
         """
         Module 1: Deterministic Smart Boarding Evaluation.
-        Determines if a service stops at destination, detects skips, and flags warnings.
+        Determines if a service stops at origin and destination, detects skips, and flags warnings.
         """
         pattern = self.get_service_pattern(service_code)
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -104,6 +104,30 @@ class StoppingPatternService:
                 "stops_at_destination": False,
                 "warning_flag": True,
                 "warning_message": f"Train is traveling in the opposite direction ({pattern.get('direction')} direction). Destination precedes origin.",
+                "intermediate_stops_count": 0,
+                "intermediate_stops": [],
+                "data_freshness_timestamp": now_iso,
+                "confidence_level": "DETERMINISTIC_SCHEDULE"
+            }
+
+        # Check if origin is marked as is_stopping = True
+        orig_stop_info = stops[orig_idx]
+        stops_at_orig = orig_stop_info.get("is_stopping", True)
+        orig_name = self.stations_map.get(origin_code, {}).get("name_en", origin_code)
+
+        if not stops_at_orig:
+            return {
+                "service_code": service_code,
+                "service_type": pattern.get("service_type", "UNKNOWN"),
+                "origin_code": origin_code,
+                "destination_code": destination_code,
+                "is_valid_journey": False,
+                "stops_at_destination": False,
+                "warning_flag": True,
+                "warning_message": (
+                    f"CANNOT BOARD: This {pattern.get('service_type')} service SKIPS your origin station {orig_name}! "
+                    f"You cannot board this train at {orig_name}. Board a SLOW local train instead."
+                ),
                 "intermediate_stops_count": 0,
                 "intermediate_stops": [],
                 "data_freshness_timestamp": now_iso,

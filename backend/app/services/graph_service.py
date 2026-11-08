@@ -1,5 +1,5 @@
 import networkx as nx
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Set
 import json
 import os
 import math
@@ -14,6 +14,7 @@ class RailwayGraphEngine:
 
     def __init__(self):
         self.graph = nx.MultiDiGraph()
+        self.corridors_data: List[Dict[str, Any]] = []
         self._load_network_topology()
 
     def _load_network_topology(self):
@@ -40,9 +41,9 @@ class RailwayGraphEngine:
         # Load corridors
         corridors_path = os.path.join(settings.DATA_DIR, "corridors_mumbai.json")
         with open(corridors_path, "r", encoding="utf-8") as f:
-            corridors = json.load(f)
+            self.corridors_data = json.load(f)
 
-        for corridor in corridors:
+        for corridor in self.corridors_data:
             stn_list = corridor["stations"]
             # Connect consecutive stations for both directions
             for i in range(len(stn_list) - 1):
@@ -52,7 +53,6 @@ class RailwayGraphEngine:
                 if dist <= 0:
                     dist = 1.5
 
-                # Estimate travel time based on line (approx 45 km/h for slow, 60 km/h for fast)
                 slow_time = max(2, int((dist / 35.0) * 60))
                 fast_time = max(2, int((dist / 55.0) * 60))
 
@@ -108,6 +108,46 @@ class RailwayGraphEngine:
                                 corridor_id="METRO_L1", track_type="METRO",
                                 distance_km=11.4, weight=21, operational=True, mode="METRO")
 
+    def _get_affected_consecutive_segments(self, d: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """
+        Resolves a disruption spanning multiple stations into its constituent consecutive graph edges.
+        Handles both direct pairs and intermediate stretches (e.g. VK -> KJRD -> BND).
+        """
+        segments = set()
+        from_stn = d.get("from_station_code")
+        to_stn = d.get("to_station_code")
+        aff_list = d.get("affected_stations", [])
+        corridor_id = d.get("corridor_id")
+
+        # If explicit affected station sequence provided
+        if len(aff_list) >= 2:
+            for i in range(len(aff_list) - 1):
+                segments.add((aff_list[i], aff_list[i + 1]))
+                segments.add((aff_list[i + 1], aff_list[i]))
+            return list(segments)
+
+        # Otherwise resolve via corridor station sequence
+        for corr in self.corridors_data:
+            if corridor_id and corr["corridor_id"] != corridor_id:
+                continue
+            codes = [st["station_code"] for st in corr["stations"]]
+            if from_stn in codes and to_stn in codes:
+                idx1 = codes.index(from_stn)
+                idx2 = codes.index(to_stn)
+                start_i = min(idx1, idx2)
+                end_i = max(idx1, idx2)
+                for i in range(start_i, end_i):
+                    segments.add((codes[i], codes[i + 1]))
+                    segments.add((codes[i + 1], codes[i]))
+                break
+
+        # Fallback to direct pair if not found in sequence
+        if not segments and from_stn and to_stn:
+            segments.add((from_stn, to_stn))
+            segments.add((to_stn, from_stn))
+
+        return list(segments)
+
     def apply_disruptions(self, disruptions: List[Dict[str, Any]]) -> nx.MultiDiGraph:
         """Returns a working copy of the network graph with disruptions applied."""
         G = self.graph.copy()
@@ -115,24 +155,23 @@ class RailwayGraphEngine:
             if not d.get("is_active", True):
                 continue
 
-            from_stn = d.get("from_station_code")
-            to_stn = d.get("to_station_code")
             track_affected = d.get("track_affected", "BOTH")
             is_blocked = d.get("is_track_blocked", False)
             delay = d.get("estimated_delay_min", 20)
 
-            # Check edges between from_stn and to_stn in both directions
-            for u, v in [(from_stn, to_stn), (to_stn, from_stn)]:
+            # Resolve all consecutive station pairs within the disrupted section
+            affected_pairs = self._get_affected_consecutive_segments(d)
+
+            for u, v in affected_pairs:
                 if G.has_edge(u, v):
                     edge_dict = G[u][v]
                     keys_to_remove = []
-                    for k, attrs in edge_dict.items():
+                    for k, attrs in list(edge_dict.items()):
                         edge_track = attrs.get("track_type")
                         if track_affected == "BOTH" or edge_track == track_affected:
                             if is_blocked:
                                 keys_to_remove.append(k)
                             else:
-                                # Apply delay penalty
                                 attrs["weight"] = attrs.get("weight", 5) + delay
                                 attrs["degraded"] = True
                     for k in keys_to_remove:
@@ -162,12 +201,11 @@ class RailwayGraphEngine:
             pass
 
         # 2. Heuristic multi-modal rerouting via interchange junctions
-        # If origin on CR and destination on CR beyond disruption, search via Metro 1 or Dadar
         interchanges = ["DR", "DDR", "GC", "ADH", "PR", "PBHD", "CLA"]
         for hub in interchanges:
             if hub in [origin, destination]:
                 continue
-            if not (G_disrupted.has_node(hub)):
+            if not G_disrupted.has_node(hub):
                 continue
             try:
                 path1 = nx.shortest_path(G_disrupted, origin, hub, weight="weight")
@@ -180,7 +218,7 @@ class RailwayGraphEngine:
                         G_disrupted, combined_path, combined_weight,
                         f"Intermodal Transfer Route via {self.graph.nodes[hub].get('name_en', hub)}"
                     )
-                    # Deduplicate
+                    # Deduplicate by weight
                     if not any(r["total_travel_time_min"] == route_obj["total_travel_time_min"] for r in routes):
                         routes.append(route_obj)
             except nx.NetworkXNoPath:
@@ -200,7 +238,6 @@ class RailwayGraphEngine:
             u = path[i]
             v = path[i + 1]
             edges = G[u][v]
-            # Pick lowest weight edge
             best_key = min(edges, key=lambda k: edges[k].get("weight", 999))
             edge_attrs = edges[best_key]
 
@@ -219,9 +256,9 @@ class RailwayGraphEngine:
             if mode == "METRO":
                 instr = f"Board Mumbai Metro Line 1 from {u_name} to {v_name} (approx {time_m} min)"
             elif mode == "FOOTBRIDGE_TRANSFER":
-                instr = f"Walk via station footbridge / skywalk from {u_name} to {v_name} ({time_m} min)"
+                instr = f"Walk via official station footbridge / skywalk from {u_name} to {v_name} ({time_m} min)"
             else:
-                track = edge_attrs.get("track_type", "LOCAL")
+                track = edge_attrs.get("track_type", "SLOW")
                 instr = f"Travel via {track} line train from {u_name} to {v_name} ({time_m} min)"
 
             steps.append({

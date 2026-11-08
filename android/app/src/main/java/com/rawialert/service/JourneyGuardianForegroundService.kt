@@ -6,10 +6,12 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.location.Location
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -20,7 +22,6 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.rawialert.R
 import com.rawialert.RawiAlertApplication
 import com.rawialert.domain.model.AlertLevel
 import com.rawialert.domain.model.JourneyProgress
@@ -35,6 +36,7 @@ class JourneyGuardianForegroundService : Service() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
     private val progressUseCase = TrackJourneyProgressUseCase()
+    private var wakeLock: PowerManager.WakeLock? = null
 
     private var journeyId: String = ""
     private var originCode: String = ""
@@ -49,6 +51,9 @@ class JourneyGuardianForegroundService : Service() {
         super.onCreate()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setupLocationCallback()
+
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RawiAlert::JourneyGuardianWakeLock")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -61,11 +66,22 @@ class JourneyGuardianForegroundService : Service() {
                 destLat = intent.getDoubleExtra(EXTRA_DEST_LAT, 0.0)
                 destLon = intent.getDoubleExtra(EXTRA_DEST_LON, 0.0)
 
-                startForeground(NOTIFICATION_ID, buildNotification("Monitoring journey to $destinationName..."))
+                progressUseCase.reset()
+                wakeLock?.acquire(120 * 60 * 1000L) // 2 hour max safeguard
+
+                val notification = buildNotification("Monitoring journey to $destinationName...")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                } else {
+                    startForeground(NOTIFICATION_ID, notification)
+                }
                 startLocationUpdates()
             }
             ACTION_STOP -> {
                 stopLocationUpdates()
+                if (wakeLock?.isHeld == true) {
+                    wakeLock?.release()
+                }
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -92,13 +108,14 @@ class JourneyGuardianForegroundService : Service() {
             destLon = destLon,
             currentLat = location.latitude,
             currentLon = location.longitude,
-            speedMps = location.speed
+            speedMps = location.speed,
+            accuracyMeters = if (location.hasAccuracy()) location.accuracy else 10.0f
         )
 
         _activeProgressFlow.value = progress
 
         // Check for alert state transitions
-        if (progress.alertLevel != lastTriggeredAlert && progress.alertLevel != AlertLevel.NORMAL_PROGRESS) {
+        if (progress.alertLevel != lastTriggeredAlert && progress.alertLevel != AlertLevel.NORMAL_PROGRESS && progress.alertLevel != AlertLevel.SEARCHING_GPS) {
             lastTriggeredAlert = progress.alertLevel
             triggerHapticFeedback(progress.alertLevel)
             updateNotification(progress.alertMessage)
@@ -118,6 +135,7 @@ class JourneyGuardianForegroundService : Service() {
             AlertLevel.PRE_DESTINATION_APPROACHING -> longArrayOf(0, 300, 200, 300)
             AlertLevel.DESTINATION_ARRIVED -> longArrayOf(0, 800, 400, 800, 400, 800)
             AlertLevel.MISSED_STOP -> longArrayOf(0, 200, 100, 200, 100, 200, 100, 200)
+            AlertLevel.ROUTE_DEVIATION -> longArrayOf(0, 400, 200, 400, 200, 400)
             else -> null
         }
 
@@ -133,8 +151,6 @@ class JourneyGuardianForegroundService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
-        // Battery-conscious adaptive location request:
-        // 5s interval, 15m displacement
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000L)
             .setMinUpdateIntervalMillis(3000L)
             .setMinUpdateDistanceMeters(15f)
@@ -168,6 +184,14 @@ class JourneyGuardianForegroundService : Service() {
         val notification = buildNotification(text)
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NOTIFICATION_ID, notification)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (wakeLock?.isHeld == true) {
+            wakeLock?.release()
+        }
+        stopLocationUpdates()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

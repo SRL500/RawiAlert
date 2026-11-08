@@ -1,18 +1,54 @@
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone, timedelta
 import uuid
+import math
+import json
+import os
+from app.config import settings
 
 class PassengerCorroborationEngine:
     """
     Module 4: Passenger Intelligence Layer.
-    Handles report clustering, deduplication, confidence scoring, and TTL decay.
-    Ensures unverified reports are never promoted to official announcements without corroboration.
+    Implements formal Bayesian confidence updating, spatial range validation,
+    client deduplication, and automated TTL decay.
     """
 
     def __init__(self, corroboration_threshold: int = 3, ttl_minutes: int = 120):
         self.corroboration_threshold = corroboration_threshold
         self.ttl_minutes = ttl_minutes
         self._in_memory_reports: List[Dict[str, Any]] = []
+        self._load_stations()
+
+    def _load_stations(self):
+        stations_path = os.path.join(settings.DATA_DIR, "stations_mumbai.json")
+        with open(stations_path, "r", encoding="utf-8") as f:
+            self.stations_map = {s["station_code"]: s for s in json.load(f)}
+
+    @staticmethod
+    def _calculate_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+        r = 6371.0
+        d_lat = math.radians(lat2 - lat1)
+        d_lon = math.radians(lon2 - lon1)
+        a = (math.sin(d_lat / 2) ** 2 +
+             math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
+             math.sin(d_lon / 2) ** 2)
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        return r * c
+
+    def _bayesian_confidence(self, k_reports: int) -> float:
+        """
+        Formal Bayesian probability update:
+        Prior p0 = 0.15 (incident baseline).
+        Likelihood ratio Lambda = 5.0 per corroborating commuter report.
+        P(I | k) = (p0 * Lambda^k) / ((1 - p0) + p0 * Lambda^k)
+        """
+        p0 = 0.15
+        if k_reports <= 0:
+            return p0
+        lambda_val = 5.0
+        odds = (p0 / (1.0 - p0)) * (lambda_val ** k_reports)
+        posterior = odds / (1.0 + odds)
+        return round(min(0.99, posterior), 3)
 
     def ingest_report(
         self,
@@ -21,17 +57,31 @@ class PassengerCorroborationEngine:
         incident_category: str,
         user_description: str,
         user_latitude: Optional[float] = None,
-        user_longitude: Optional[float] = None
+        user_longitude: Optional[float] = None,
+        client_id: Optional[str] = None
     ) -> Dict[str, Any]:
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(minutes=self.ttl_minutes)
 
-        # 1. Prune expired reports
         self._prune_expired(now)
 
-        # 2. Check for cluster match (same station, same category within rolling 15 min window)
+        # 1. Spatial Validation
+        is_spatially_valid = True
+        spatial_distance_km = None
+        stn_meta = self.stations_map.get(station_code)
+        if stn_meta and user_latitude is not None and user_longitude is not None:
+            spatial_distance_km = self._calculate_distance_km(
+                user_latitude, user_longitude,
+                stn_meta["latitude"], stn_meta["longitude"]
+            )
+            # Must be within 2.5 km of station to be considered on-site witness
+            if spatial_distance_km > 2.5:
+                is_spatially_valid = False
+
+        # 2. Check for cluster match & duplicate report detection
         matched_cluster_id = None
         cluster_reports = []
+        is_duplicate = False
 
         window_start = now - timedelta(minutes=15)
         for r in self._in_memory_reports:
@@ -42,23 +92,34 @@ class PassengerCorroborationEngine:
             ):
                 matched_cluster_id = r.get("cluster_id")
                 cluster_reports.append(r)
+                # Client-based duplicate prevention
+                if client_id and r.get("client_id") == client_id:
+                    is_duplicate = True
 
         if not matched_cluster_id:
             matched_cluster_id = f"CLUST_{station_code}_{uuid.uuid4().hex[:6]}"
 
         report_id = f"REP_{uuid.uuid4().hex[:8]}"
-        corroboration_count = len(cluster_reports) + 1
 
-        # Calculate reliability score based on corroboration
-        # Single report: 0.35, 2 reports: 0.65, 3+ reports: 0.88+
-        base_score = min(0.95, 0.35 + (corroboration_count - 1) * 0.25)
-        status = "CORROBORATED" if corroboration_count >= self.corroboration_threshold else "PENDING"
+        # Corroboration calculation: only spatially valid, non-duplicate reports count
+        valid_reports_count = sum(1 for r in cluster_reports if r.get("is_spatially_valid", True))
+        if is_spatially_valid and not is_duplicate:
+            corroboration_count = valid_reports_count + 1
+        else:
+            corroboration_count = max(1, valid_reports_count)
+
+        bayes_score = self._bayesian_confidence(corroboration_count)
+        if not is_spatially_valid:
+            bayes_score = round(bayes_score * 0.4, 3) # Penalty for spatial outlier
+
+        status = "CORROBORATED" if (corroboration_count >= self.corroboration_threshold and is_spatially_valid) else "PENDING"
 
         # Update previous reports in cluster
         for r in cluster_reports:
             r["corroboration_count"] = corroboration_count
-            r["reliability_score"] = base_score
-            r["status"] = status
+            r["reliability_score"] = self._bayesian_confidence(corroboration_count)
+            if corroboration_count >= self.corroboration_threshold:
+                r["status"] = "CORROBORATED"
 
         new_report = {
             "report_id": report_id,
@@ -68,10 +129,13 @@ class PassengerCorroborationEngine:
             "user_description": user_description,
             "user_latitude": user_latitude,
             "user_longitude": user_longitude,
+            "client_id": client_id,
             "status": status,
-            "reliability_score": base_score,
+            "reliability_score": bayes_score,
             "corroboration_count": corroboration_count,
             "cluster_id": matched_cluster_id,
+            "is_spatially_valid": is_spatially_valid,
+            "spatial_distance_km": round(spatial_distance_km, 2) if spatial_distance_km else None,
             "created_at": now,
             "expires_at": expires_at
         }
@@ -82,7 +146,6 @@ class PassengerCorroborationEngine:
     def get_active_feed(self) -> List[Dict[str, Any]]:
         now = datetime.now(timezone.utc)
         self._prune_expired(now)
-        # Return newest first
         return sorted(self._in_memory_reports, key=lambda r: r["created_at"], reverse=True)
 
     def _prune_expired(self, current_time: datetime):
