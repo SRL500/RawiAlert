@@ -101,12 +101,24 @@ class PassengerCorroborationEngine:
 
         report_id = f"REP_{uuid.uuid4().hex[:8]}"
 
-        # Corroboration calculation: only spatially valid, non-duplicate reports count
-        valid_reports_count = sum(1 for r in cluster_reports if r.get("is_spatially_valid", True))
-        if is_spatially_valid and not is_duplicate:
-            corroboration_count = valid_reports_count + 1
-        else:
-            corroboration_count = max(1, valid_reports_count)
+        # Corroboration calculation: count unique valid devices + unique anonymous reports
+        distinct_clients = set()
+        anonymous_valid_count = 0
+        for r in cluster_reports:
+            if r.get("is_spatially_valid", True):
+                cid = r.get("client_id")
+                if cid:
+                    distinct_clients.add(cid)
+                else:
+                    anonymous_valid_count += 1
+
+        if is_spatially_valid:
+            if client_id:
+                distinct_clients.add(client_id)
+            elif not is_duplicate:
+                anonymous_valid_count += 1
+
+        corroboration_count = max(1, len(distinct_clients) + anonymous_valid_count)
 
         bayes_score = self._bayesian_confidence(corroboration_count)
         if not is_spatially_valid:

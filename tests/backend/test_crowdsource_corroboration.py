@@ -20,7 +20,8 @@ def test_passenger_report_ingestion_and_corroboration():
         "station_code": "DR",
         "corridor_id": "CR_MAIN",
         "incident_category": "OVERCROWDING",
-        "user_description": "Excessive crowd on platform 1 due to 15 min train delay."
+        "user_description": "Excessive crowd on platform 1 due to 15 min train delay.",
+        "client_id": "COMMUTER_DEVICE_1"
     })
     assert r1.status_code == 200
     d1 = r1.json()
@@ -33,7 +34,8 @@ def test_passenger_report_ingestion_and_corroboration():
         "station_code": "DR",
         "corridor_id": "CR_MAIN",
         "incident_category": "OVERCROWDING",
-        "user_description": "Platform 1 packed, slow local running late."
+        "user_description": "Platform 1 packed, slow local running late.",
+        "client_id": "COMMUTER_DEVICE_2"
     })
     assert r2.status_code == 200
     d2 = r2.json()
@@ -44,7 +46,8 @@ def test_passenger_report_ingestion_and_corroboration():
         "station_code": "DR",
         "corridor_id": "CR_MAIN",
         "incident_category": "OVERCROWDING",
-        "user_description": "No space to stand, huge crowd."
+        "user_description": "No space to stand, huge crowd.",
+        "client_id": "COMMUTER_DEVICE_3"
     })
     assert r3.status_code == 200
     d3 = r3.json()

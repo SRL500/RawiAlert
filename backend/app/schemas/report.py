@@ -9,6 +9,7 @@ class PassengerReportCreate(BaseModel):
     user_description: str
     user_latitude: Optional[float] = None
     user_longitude: Optional[float] = None
+    client_id: Optional[str] = Field(None, description="Pseudonymous client token for deduplication")
 
 class PassengerReportResponse(BaseModel):
     report_id: str
