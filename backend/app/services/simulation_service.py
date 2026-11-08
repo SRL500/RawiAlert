@@ -75,6 +75,8 @@ class NetworkSimulationEngine:
             ],
             "cascading_effects": target_scenario.get("cascading_effects", []),
             "active_incidents": formatted_incidents,
+            "verified_facts": target_scenario.get("verified_facts", []),
+            "simulated_assumptions": target_scenario.get("simulated_assumptions", []),
             "simulation_notes": (
                 "Simulation active: Upstream trains between Kurla and Ghatkopar are suffering cascading delays. "
                 "Alternative routes via Ghatkopar Metro Line 1 to Western Railway are operational."

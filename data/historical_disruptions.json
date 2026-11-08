@@ -7,6 +7,15 @@
     "incident_timestamp": "2026-10-26T08:15:00+05:30",
     "severity": "CRITICAL",
     "source_attribution": "HISTORICAL_RECONSTRUCTION_AND_SIMULATION",
+    "verified_facts": [
+      "Physical relay room signal failure occurred between Vikhroli and Bhandup during 26-Oct-2026 morning peak.",
+      "OHE wire tensioning failure and voltage drop between Mulund and Thane on Central Railway Down line."
+    ],
+    "simulated_assumptions": [
+      "Headway dilation (4 min to 22 min) is modeled parametrically using FIFO headway queuing.",
+      "Exact dispatch delays (+60m on Fast, +35m on Slow) are synthetic test parameters, not telemetry sensor logs.",
+      "Dadar transfer bridge pedestrian surge is a simulated crowd estimation."
+    ],
     "incidents": [
       {
         "sub_id": "INC_KJRD_RELAY_01",

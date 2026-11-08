@@ -76,4 +76,6 @@ class SimulationResultResponse(BaseModel):
     delayed_sections: List[str]
     cascading_effects: List[CascadingEffect]
     active_incidents: List[DisruptionResponse]
+    verified_facts: List[str] = Field(default_factory=list)
+    simulated_assumptions: List[str] = Field(default_factory=list)
     simulation_notes: str

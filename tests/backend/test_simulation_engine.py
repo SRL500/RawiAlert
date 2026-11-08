@@ -33,6 +33,10 @@ def test_simulation_kanjurmarg_bhandup_scenario():
     assert len(sim_data["active_incidents"]) >= 2
     assert any("RELAY_ROOM" in inc["incident_type"] for inc in sim_data["active_incidents"])
     assert any("OHE" in inc["incident_type"] for inc in sim_data["active_incidents"])
+    assert len(sim_data["verified_facts"]) >= 2
+    assert len(sim_data["simulated_assumptions"]) >= 2
+    assert any("relay room" in f.lower() for f in sim_data["verified_facts"])
+    assert any("synthetic" in a.lower() or "parametrically" in a.lower() for a in sim_data["simulated_assumptions"])
 
     # 3. Check disruptions endpoint now lists these active incidents
     dis_res = client.get("/api/v1/disruptions")
