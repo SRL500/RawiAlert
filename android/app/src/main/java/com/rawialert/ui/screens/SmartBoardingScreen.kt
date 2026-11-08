@@ -228,7 +228,7 @@ fun StationDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            stations.take(20).forEach { item ->
+            stations.forEach { item ->
                 DropdownMenuItem(
                     text = { Text(text = item.second) },
                     onClick = {

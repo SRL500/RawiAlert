@@ -16,7 +16,7 @@ class VerifyBoardingUseCase(private val repository: RailwayRepository) {
             val isFast = serviceCode.contains("FAST", ignoreCase = true)
             val isOriginSkipped = when (originCode.uppercase()) {
                 "MSD", "SNRD", "CHG", "CRD", "PR", "MTN", "SIN", "VVH", "VK", "KJRD", "NHU", "KLVA", "MBQ", "DIVA", "KOPR", "THK" -> isFast
-                "MEL", "CYR", "GTR", "MX", "PL", "PBHD", "MRU", "MM", "KHAR", "STC", "VLP", "JOS", "RMAR", "GMN", "MDD", "KND", "DIC", "MIRA", "NIG", "NSP" -> isFast
+                "MEL", "CYR", "GTR", "MX", "PL", "PBHD", "MRU", "MM", "KHAR", "STC", "VLP", "JOS", "RMAR", "GMN", "MDD", "KND", "KNDI", "DIC", "MIRA", "NIG", "NSP" -> isFast
                 else -> false
             }
 
@@ -35,7 +35,7 @@ class VerifyBoardingUseCase(private val repository: RailwayRepository) {
 
             val isSkippedStation = when (destinationCode.uppercase()) {
                 "MSD", "SNRD", "CHG", "CRD", "PR", "MTN", "SIN", "VVH", "VK", "KJRD", "NHU", "KLVA", "MBQ", "DIVA", "KOPR", "THK" -> isFast
-                "MEL", "CYR", "GTR", "MX", "PL", "PBHD", "MRU", "MM", "KHAR", "STC", "VLP", "JOS", "RMAR", "GMN", "MDD", "KND", "DIC", "MIRA", "NIG", "NSP" -> isFast
+                "MEL", "CYR", "GTR", "MX", "PL", "PBHD", "MRU", "MM", "KHAR", "STC", "VLP", "JOS", "RMAR", "GMN", "MDD", "KND", "KNDI", "DIC", "MIRA", "NIG", "NSP" -> isFast
                 else -> false
             }
 

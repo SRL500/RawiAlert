@@ -90,7 +90,7 @@ fun DisruptionsScreen() {
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        text = "Source: Official Central Railway Operation Control",
+                        text = "Source: Simulated Control Room Feed (Demonstration)",
                         color = RailAmber,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
