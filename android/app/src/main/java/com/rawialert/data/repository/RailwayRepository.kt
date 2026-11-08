@@ -148,6 +148,35 @@ class RailwayRepository(
             StationEntity("VR", "Virar", "विरार", "विरार", 19.4533, 72.8114, 8, true, "WR_MAIN", "WR")
         )
         database.stationDao().insertStations(defaults)
+
+        val corridors = listOf(
+            CorridorEntity("CR_MAIN", "Central Railway Main Line", "CR", "CSMT", "KYN", 53.8),
+            CorridorEntity("WR_MAIN", "Western Railway Main Line", "WR", "CCG", "VR", 59.9)
+        )
+        database.corridorDao().insertCorridors(corridors)
+
+        // Seed stopping patterns for offline reliability
+        val crStations = listOf("CSMT", "BY", "DR", "CLA", "GC", "VK", "KJRD", "BND", "NHU", "MLND", "TNA", "DI", "KYN")
+        val crFastStops = setOf("CSMT", "BY", "DR", "CLA", "GC", "MLND", "TNA", "DI", "KYN")
+        val patterns = mutableListOf<StoppingPatternEntity>()
+
+        // CR Slow Down & Up
+        crStations.forEach { code ->
+            patterns.add(StoppingPatternEntity(serviceCode = "CR_SLOW_DOWN", serviceName = "CSMT-Kalyan Slow", corridorId = "CR_MAIN", serviceType = "SLOW", direction = "DOWN", stationCode = code, isStopping = true))
+            patterns.add(StoppingPatternEntity(serviceCode = "CR_SLOW_UP", serviceName = "Kalyan-CSMT Slow", corridorId = "CR_MAIN", serviceType = "SLOW", direction = "UP", stationCode = code, isStopping = true))
+            patterns.add(StoppingPatternEntity(serviceCode = "CR_FAST_DOWN", serviceName = "CSMT-Kalyan Fast", corridorId = "CR_MAIN", serviceType = "FAST", direction = "DOWN", stationCode = code, isStopping = code in crFastStops))
+            patterns.add(StoppingPatternEntity(serviceCode = "CR_FAST_UP", serviceName = "Kalyan-CSMT Fast", corridorId = "CR_MAIN", serviceType = "FAST", direction = "UP", stationCode = code, isStopping = code in crFastStops))
+        }
+
+        val wrStations = listOf("CCG", "MMCT", "DDR", "BA", "ADH", "BVI", "VR")
+        val wrFastStops = setOf("CCG", "MMCT", "DDR", "BA", "ADH", "BVI", "VR")
+        wrStations.forEach { code ->
+            patterns.add(StoppingPatternEntity(serviceCode = "WR_SLOW_DOWN", serviceName = "Churchgate-Virar Slow", corridorId = "WR_MAIN", serviceType = "SLOW", direction = "DOWN", stationCode = code, isStopping = true))
+            patterns.add(StoppingPatternEntity(serviceCode = "WR_SLOW_UP", serviceName = "Virar-Churchgate Slow", corridorId = "WR_MAIN", serviceType = "SLOW", direction = "UP", stationCode = code, isStopping = true))
+            patterns.add(StoppingPatternEntity(serviceCode = "WR_FAST_DOWN", serviceName = "Churchgate-Virar Fast", corridorId = "WR_MAIN", serviceType = "FAST", direction = "DOWN", stationCode = code, isStopping = code in wrFastStops))
+            patterns.add(StoppingPatternEntity(serviceCode = "WR_FAST_UP", serviceName = "Virar-Churchgate Fast", corridorId = "WR_MAIN", serviceType = "FAST", direction = "UP", stationCode = code, isStopping = code in wrFastStops))
+        }
+        database.stoppingPatternDao().insertPatterns(patterns)
     }
 
     suspend fun getStation(code: String): StationEntity? = withContext(Dispatchers.IO) {
