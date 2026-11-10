@@ -33,7 +33,32 @@ interface RawiAlertApiService {
 
     @GET("sync/bootstrap")
     suspend fun getBootstrapPackage(): Response<BootstrapPackageDto>
+
+    // --- Module 4: Passenger Intelligence Layer ---
+    @POST("passenger-reports")
+    suspend fun submitPassengerReport(
+        @Body request: PassengerReportRequestDto
+    ): Response<PassengerReportResponseDto>
+
+    @GET("passenger-reports/feed")
+    suspend fun getPassengerReportsFeed(): Response<ReportFeedResponseDto>
+
+    // --- Module 5: Railway Simulation Engine ---
+    @GET("simulation/scenarios")
+    suspend fun getSimulationScenarios(): Response<List<SimulationScenarioDto>>
+
+    @POST("simulation/scenarios/run")
+    suspend fun runSimulationScenario(
+        @Body request: SimulationRunRequestDto
+    ): Response<SimulationResultResponseDto>
+
+    @POST("simulation/reset")
+    suspend fun resetSimulation(): Response<Map<String, Any>>
 }
+
+// =============================================================================
+// DATA TRANSFER OBJECTS (DTOs)
+// =============================================================================
 
 data class StationDto(
     @SerializedName("station_code") val stationCode: String,
@@ -104,6 +129,7 @@ data class DisruptionDto(
     val status: String,
     val description: String,
     @SerializedName("source_attribution") val sourceAttribution: String,
+    @SerializedName("source_category") val sourceCategory: String = "OFFICIAL",
     @SerializedName("is_track_blocked") val isTrackBlocked: Boolean,
     @SerializedName("estimated_delay_min") val estimatedDelayMin: Int
 )
@@ -162,4 +188,69 @@ data class ServicePatternDto(
 data class ServiceStopDto(
     @SerializedName("station_code") val stationCode: String,
     @SerializedName("is_stopping") val isStopping: Boolean
+)
+
+// --- Passenger Reports DTOs ---
+data class PassengerReportRequestDto(
+    @SerializedName("station_code") val stationCode: String,
+    @SerializedName("corridor_id") val corridorId: String,
+    @SerializedName("incident_category") val incidentCategory: String,
+    @SerializedName("user_description") val userDescription: String,
+    @SerializedName("user_latitude") val userLatitude: Double? = null,
+    @SerializedName("user_longitude") val userLongitude: Double? = null,
+    @SerializedName("client_id") val clientId: String? = null
+)
+
+data class PassengerReportResponseDto(
+    @SerializedName("report_id") val reportId: String,
+    @SerializedName("station_code") val stationCode: String,
+    @SerializedName("corridor_id") val corridorId: String,
+    @SerializedName("incident_category") val incidentCategory: String,
+    @SerializedName("user_description") val userDescription: String,
+    val status: String, // PENDING, CORROBORATED, REJECTED, EXPIRED
+    @SerializedName("reliability_score") val reliabilityScore: Double,
+    @SerializedName("corroboration_count") val corroborationCount: Int,
+    @SerializedName("created_at") val createdAt: String,
+    @SerializedName("expires_at") val expiresAt: String
+)
+
+data class ReportFeedResponseDto(
+    @SerializedName("total_active_reports") val totalActiveReports: Int,
+    @SerializedName("corroborated_count") val corroboratedCount: Int,
+    val reports: List<PassengerReportResponseDto>
+)
+
+// --- Simulation Engine DTOs ---
+data class SimulationScenarioDto(
+    val id: String,
+    val name: String,
+    val date: String,
+    val description: String,
+    val corridor: String,
+    val type: String
+)
+
+data class SimulationRunRequestDto(
+    @SerializedName("scenario_id") val scenarioId: String,
+    @SerializedName("inject_signal_failure") val injectSignalFailure: Boolean = true,
+    @SerializedName("inject_ohe_failure") val injectOheFailure: Boolean = true
+)
+
+data class CascadingEffectDto(
+    val zone: String,
+    val impact: String
+)
+
+data class SimulationResultResponseDto(
+    @SerializedName("scenario_id") val scenarioId: String,
+    val name: String,
+    val status: String,
+    @SerializedName("affected_corridors") val affectedCorridors: List<String>,
+    @SerializedName("blocked_tracks") val blockedTracks: List<String>,
+    @SerializedName("delayed_sections") val delayedSections: List<String>,
+    @SerializedName("cascading_effects") val cascadingEffects: List<CascadingEffectDto>,
+    @SerializedName("active_incidents") val activeIncidents: List<DisruptionDto>,
+    @SerializedName("verified_facts") val verifiedFacts: List<String> = emptyList(),
+    @SerializedName("simulated_assumptions") val simulatedAssumptions: List<String> = emptyList(),
+    @SerializedName("simulation_notes") val simulationNotes: String
 )

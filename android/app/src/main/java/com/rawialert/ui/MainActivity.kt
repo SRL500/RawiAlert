@@ -116,13 +116,13 @@ fun MainAppScaffold(viewModel: RailwayViewModel) {
                 JourneyGuardianScreen(viewModel)
             }
             composable(Screen.Disruptions.route) {
-                DisruptionsScreen()
+                DisruptionsScreen(viewModel)
             }
             composable(Screen.Community.route) {
-                CommunityReportScreen()
+                CommunityReportScreen(viewModel)
             }
             composable(Screen.Simulation.route) {
-                SimulationScreen()
+                SimulationScreen(viewModel)
             }
         }
     }

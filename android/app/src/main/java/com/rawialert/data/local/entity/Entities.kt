@@ -48,6 +48,15 @@ data class StoppingPatternEntity(
     val isStopping: Boolean
 )
 
+/** Projection for DISTINCT service listing without station-level fields. */
+data class ServiceSummary(
+    val serviceCode: String,
+    val serviceName: String,
+    val corridorId: String,
+    val serviceType: String,
+    val direction: String
+)
+
 @Entity(tableName = "active_journeys")
 data class ActiveJourneyEntity(
     @PrimaryKey val journeyId: String,

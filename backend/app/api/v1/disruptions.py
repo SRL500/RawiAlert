@@ -20,6 +20,7 @@ STATIC_BASELINE_DISRUPTIONS = [
         "status": "PARTIALLY_RESTORED",
         "description": "Routine track renewal work completed on Up Fast line; 20 km/h caution order active between Byculla and Parel.",
         "source_attribution": "OFFICIAL_CENTRAL_RAILWAY",
+        "source_category": "OFFICIAL",
         "speed_restriction_kmh": 20,
         "is_track_blocked": False,
         "estimated_delay_min": 10,

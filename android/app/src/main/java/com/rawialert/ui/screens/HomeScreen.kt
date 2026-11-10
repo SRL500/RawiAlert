@@ -50,12 +50,19 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "RawiAlert",
+                        text = "Sanketra Saathi",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextHigh
                     )
                 }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "संकेत साथी",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = RailAmber
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Intelligent Mumbai Local Commuter Guardian",

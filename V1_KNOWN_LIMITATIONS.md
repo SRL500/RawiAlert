@@ -1,0 +1,61 @@
+# V1.0 Known Limitations
+
+## Product: Sanketra Saathi (संकेत साथी)
+## Repository: RawiAlert
+## Version: V1.0 Pilot Readiness
+## Date: 2026-11-10
+
+---
+
+## 1. DATA SOURCE LIMITATIONS
+
+| ID | Limitation | Impact | Mitigation Path |
+|----|-----------|--------|-----------------|
+| LIM-01 | **No live railway data feed.** All disruption data is either static, simulation-generated, or passenger-reported. | Disruption screen may show stale or zero incidents in normal operation. | Integrate with official Indian Railways API or NTES feeds when available. |
+| LIM-02 | **Simulation mode only.** The October 26 2026 scenario is a reconstruction based on verified historical facts combined with simulated propagation assumptions. Headways, delays, and travel times are mathematically modeled, not measured. | Users may misinterpret simulation telemetry as real-time data. | All simulation outputs are labeled "HISTORICAL_SIMULATION" with `source_category` field. UI displays "Simulated Mathematical Assumptions" separately from "Verified Historical Facts". |
+| LIM-03 | **20-station offline subset.** Cold start without internet seeds only 20 core stations (13 CR, 7 WR) vs. the full 55-station dataset. | Some stations missing until online sync occurs. | Bootstrap sync populates all 55 stations on first internet connection. |
+
+## 2. SECURITY AND IDENTITY LIMITATIONS
+
+| ID | Limitation | Impact | Mitigation Path |
+|----|-----------|--------|-----------------|
+| LIM-04 | **No Play Integrity / App Check integration.** Attestation uses a prefix-based token (`sanketra-saathi-app-v1-`) as a placeholder. | Sophisticated attackers could forge attestation tokens. | Integrate Google Play Integrity API and Firebase App Check before public release. |
+| LIM-05 | **IP-based rate limiting is in-memory.** The rate limit store does not persist across server restarts. | Server restart clears rate limit counters. | Migrate to Redis-backed sliding window in production. |
+| LIM-06 | **Client ID is pseudonymous.** Each report generates a random `device_` UUID. No persistent device identity. | Sybil defense relies on IP clustering, not hardware attestation. | Bind to Android device ID hash after Play Integrity integration. |
+
+## 3. PLATFORM AND DEVICE LIMITATIONS
+
+| ID | Limitation | Impact | Mitigation Path |
+|----|-----------|--------|-----------------|
+| LIM-07 | **No physical device testing completed.** All development and testing occurred in an environment without a connected Android device. | GPS tracking, foreground service behavior, and battery consumption are unvalidated on real hardware. | Physical device test plan exists (`V1_PHYSICAL_DEVICE_TEST_PLAN.md`). Requires human tester on Mumbai local trains. |
+| LIM-08 | **Emulator base URL is hardcoded.** `http://10.0.2.2:8000/api/v1/` in `RailwayRepository.kt`. | Won't work on physical device unless `adb reverse` is configured or URL is changed. | Add BuildConfig-based environment switching (debug vs release URLs). |
+| LIM-09 | **minSdk 26 (Android 8.0).** Excludes ~5% of Indian Android users on older devices. | Small user base exclusion. | Android 8.0 (Oreo) is the minimum for foreground service type declarations. Acceptable trade-off. |
+
+## 4. FUNCTIONAL LIMITATIONS
+
+| ID | Limitation | Impact | Mitigation Path |
+|----|-----------|--------|-----------------|
+| LIM-10 | **No Harbour Railway coverage.** Only Central (CSMT–Kalyan) and Western (Churchgate–Virar) corridors are modeled. | Commuters on Harbour line, Trans-Harbour, or Metro lines (except Metro L1 as interchange) are not served. | Architecture supports adding corridors without code changes — data-only extension via `corridors_mumbai.json`. |
+| LIM-11 | **GPS accuracy not filtered.** The Journey Guardian does not reject low-accuracy GPS fixes (e.g., accuracy > 100m). | In tunnels or under bridges, erratic GPS may trigger false missed-stop alerts. | Add accuracy filtering with hysteresis in `TrackJourneyProgressUseCase.kt`. |
+| LIM-12 | **No route progression validation.** The Guardian checks only distance to destination, not direction of movement along the corridor. | A user walking toward the station (not on a train) could trigger proximity alerts. | Add corridor-aware route progression validation using sequential station proximity checks. |
+| LIM-13 | **Alternative routes have static confidence.** All alternative routes return `confidence_score: 0.92` regardless of conditions. | Misleading precision. | Compute confidence dynamically based on disruption severity, transfer count, and data freshness. |
+
+## 5. REGULATORY AND COMPLIANCE
+
+| ID | Limitation | Impact | Mitigation Path |
+|----|-----------|--------|-----------------|
+| LIM-14 | **Not an official Indian Railways application.** Sanketra Saathi is an independent research project. It does not represent, is not affiliated with, and is not endorsed by Indian Railways, Central Railway, Western Railway, or any government authority. | Must not display official railway branding or claim official status. | Disclaimer is coded into the app. All data sources are attributed. |
+| LIM-15 | **No track-walking recommendations.** The routing engine never suggests walking along railway tracks. All interchange transfers use official footbridges, skywalks, or metro connections. | Safety-first design. | Enforced by test: `test_safety_never_suggests_track_walking`. |
+
+---
+
+## 6. TOTAL LIMITATION COUNT
+
+- **Data:** 3
+- **Security:** 3
+- **Platform:** 3
+- **Functional:** 4
+- **Regulatory:** 2
+- **Total:** 15
+
+All limitations are documented, none are hidden.

@@ -51,6 +51,7 @@ class NetworkSimulationEngine:
                 "status": inc["status"],
                 "description": inc["description"],
                 "source_attribution": "HISTORICAL_SIMULATION_STUDY",
+                "source_category": "HISTORICAL_SIMULATION",
                 "speed_restriction_kmh": inc["speed_restriction_kmh"],
                 "is_track_blocked": inc["is_track_blocked"],
                 "estimated_delay_min": inc["estimated_delay_min"],

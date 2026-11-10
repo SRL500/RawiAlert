@@ -8,8 +8,18 @@ import com.rawialert.data.local.entity.CorridorStationEntity
 import com.rawialert.data.local.entity.DisruptionEntity
 import com.rawialert.data.local.entity.StationEntity
 import com.rawialert.data.local.entity.StoppingPatternEntity
+import com.rawialert.data.remote.AlternativeRouteRequestDto
+import com.rawialert.data.remote.AlternativeRouteResponseDto
 import com.rawialert.data.remote.BoardingVerificationRequestDto
+import com.rawialert.data.remote.BoardingVerificationResponseDto
+import com.rawialert.data.remote.DisruptionDto
+import com.rawialert.data.remote.PassengerReportRequestDto
+import com.rawialert.data.remote.PassengerReportResponseDto
 import com.rawialert.data.remote.RawiAlertApiService
+import com.rawialert.data.remote.ReportFeedResponseDto
+import com.rawialert.data.remote.SimulationResultResponseDto
+import com.rawialert.data.remote.SimulationRunRequestDto
+import com.rawialert.data.remote.SimulationScenarioDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -34,7 +44,7 @@ class RailwayRepository(
             .build()
 
         Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:8000/api/v1/") // Standard Android Emulator to localhost
+            .baseUrl(com.rawialert.BuildConfig.API_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -193,5 +203,145 @@ class RailwayRepository(
 
     suspend fun updateJourneyStatus(journeyId: String, status: String) = withContext(Dispatchers.IO) {
         database.journeyDao().updateStatus(journeyId, status)
+    }
+
+    // =========================================================================
+    // MODULE 3: NETWORK DISRUPTION INTELLIGENCE & ALTERNATIVE ROUTING
+    // =========================================================================
+
+    suspend fun refreshDisruptions(): Result<List<DisruptionDto>> = withContext(Dispatchers.IO) {
+        try {
+            val response = api.getDisruptions()
+            if (response.isSuccessful && response.body() != null) {
+                val list = response.body()!!
+                // Cache into Room database
+                val entities = list.map {
+                    DisruptionEntity(
+                        incidentId = it.incidentId,
+                        corridorId = it.corridorId,
+                        fromStationCode = it.fromStationCode,
+                        toStationCode = it.toStationCode,
+                        incidentType = it.incidentType,
+                        trackAffected = it.trackAffected,
+                        severity = it.severity,
+                        status = it.status,
+                        description = it.description,
+                        sourceAttribution = it.sourceAttribution,
+                        isTrackBlocked = it.isTrackBlocked,
+                        estimatedDelayMin = it.estimatedDelayMin,
+                        timestamp = System.currentTimeMillis()
+                    )
+                }
+                database.disruptionDao().insertDisruptions(entities)
+                Result.success(list)
+            } else {
+                Result.failure(Exception("API returned code ${response.code()}: ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getAlternativeRoutes(origin: String, destination: String): Result<AlternativeRouteResponseDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = api.getAlternativeRoutes(AlternativeRouteRequestDto(origin, destination))
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Failed to calculate routes: ${response.code()} ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // =========================================================================
+    // MODULE 4: PASSENGER INTELLIGENCE LAYER
+    // =========================================================================
+
+    suspend fun submitPassengerReport(
+        stationCode: String,
+        corridorId: String,
+        category: String,
+        description: String,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        clientId: String? = null
+    ): Result<PassengerReportResponseDto> = withContext(Dispatchers.IO) {
+        try {
+            val req = PassengerReportRequestDto(
+                stationCode = stationCode,
+                corridorId = corridorId,
+                incidentCategory = category,
+                userDescription = description,
+                userLatitude = latitude,
+                userLongitude = longitude,
+                clientId = clientId
+            )
+            val resp = api.submitPassengerReport(req)
+            if (resp.isSuccessful && resp.body() != null) {
+                Result.success(resp.body()!!)
+            } else {
+                Result.failure(Exception("Report rejected by server: ${resp.code()} ${resp.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getPassengerReportsFeed(): Result<ReportFeedResponseDto> = withContext(Dispatchers.IO) {
+        try {
+            val resp = api.getPassengerReportsFeed()
+            if (resp.isSuccessful && resp.body() != null) {
+                Result.success(resp.body()!!)
+            } else {
+                Result.failure(Exception("Failed to fetch report feed: ${resp.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // =========================================================================
+    // MODULE 5: RAILWAY NETWORK SIMULATION
+    // =========================================================================
+
+    suspend fun getSimulationScenarios(): Result<List<SimulationScenarioDto>> = withContext(Dispatchers.IO) {
+        try {
+            val resp = api.getSimulationScenarios()
+            if (resp.isSuccessful && resp.body() != null) {
+                Result.success(resp.body()!!)
+            } else {
+                Result.failure(Exception("Failed to load scenarios: ${resp.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun runSimulationScenario(scenarioId: String): Result<SimulationResultResponseDto> = withContext(Dispatchers.IO) {
+        try {
+            val resp = api.runSimulationScenario(SimulationRunRequestDto(scenarioId = scenarioId))
+            if (resp.isSuccessful && resp.body() != null) {
+                Result.success(resp.body()!!)
+            } else {
+                Result.failure(Exception("Simulation execution failed: ${resp.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun resetSimulation(): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val resp = api.resetSimulation()
+            if (resp.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Simulation reset failed: ${resp.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

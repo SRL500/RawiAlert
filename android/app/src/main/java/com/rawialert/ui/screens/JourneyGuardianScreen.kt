@@ -10,10 +10,10 @@ import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,14 +21,31 @@ import com.rawialert.domain.model.AlertLevel
 import com.rawialert.ui.theme.*
 import com.rawialert.ui.viewmodel.RailwayViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JourneyGuardianScreen(viewModel: RailwayViewModel) {
     val progress by viewModel.activeProgress.collectAsState()
     val isJourneyActive by viewModel.isJourneyActive.collectAsState()
     val stations by viewModel.stations.collectAsState()
 
+    var originCode by remember { mutableStateOf("CSMT") }
     var targetDestCode by remember { mutableStateOf("TNA") }
+    var originExpanded by remember { mutableStateOf(false) }
+    var destExpanded by remember { mutableStateOf(false) }
+    var validationError by remember { mutableStateOf<String?>(null) }
+
+    val originStation = stations.find { it.stationCode == originCode }
     val destStation = stations.find { it.stationCode == targetDestCode }
+
+    val corridorInfo = remember(originStation, destStation) {
+        if (originStation == null || destStation == null) {
+            "Select Origin & Destination"
+        } else if (originStation.zone == destStation.zone) {
+            if (originStation.zone == "CR") "Central Railway (Main Line)" else "Western Railway (Main Line)"
+        } else {
+            "Cross-Network Interchange (via Dadar Hub)"
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -45,11 +62,11 @@ fun JourneyGuardianScreen(viewModel: RailwayViewModel) {
         )
         Text(
             text = "Autonomous GPS geofencing & destination alerts without mobile internet.",
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             color = TextMuted
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Active Monitor Status Card
         Card(
@@ -86,7 +103,7 @@ fun JourneyGuardianScreen(viewModel: RailwayViewModel) {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 // Distance Display
                 Text(
@@ -101,7 +118,7 @@ fun JourneyGuardianScreen(viewModel: RailwayViewModel) {
                     color = TextMuted
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Alert Level Pill
                 val (badgeColor, badgeText) = when (progress?.alertLevel) {
@@ -146,22 +163,139 @@ fun JourneyGuardianScreen(viewModel: RailwayViewModel) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "DESTINATION STATION", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RailAmber)
-                Spacer(modifier = Modifier.height(8.dp))
-                StationDropdown(
-                    label = "Target Destination",
-                    currentSelection = targetDestCode,
-                    stations = stations.map { it.stationCode to "${it.nameEn} (${it.stationCode})" },
-                    onSelect = { targetDestCode = it }
+                Text(
+                    text = "JOURNEY PARAMETERS",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = RailAmber,
+                    letterSpacing = 1.sp
                 )
+                Spacer(modifier = Modifier.height(12.dp))
 
-                Spacer(modifier = Modifier.height(20.dp))
+                // Origin Dropdown
+                Text(text = "Origin Boarding Station", fontSize = 11.sp, color = TextMuted)
+                Spacer(modifier = Modifier.height(4.dp))
+                ExposedDropdownMenuBox(
+                    expanded = originExpanded,
+                    onExpandedChange = { if (!isJourneyActive) originExpanded = !originExpanded }
+                ) {
+                    val originLabel = originStation?.let { "${it.nameEn} (${it.stationCode})" } ?: originCode
+                    OutlinedTextField(
+                        value = originLabel,
+                        onValueChange = {},
+                        readOnly = true,
+                        enabled = !isJourneyActive,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = originExpanded) },
+                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true).fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextHigh,
+                            unfocusedTextColor = TextHigh,
+                            focusedBorderColor = RailAmber,
+                            unfocusedBorderColor = Navy700
+                        )
+                    )
+                    ExposedDropdownMenu(
+                        expanded = originExpanded,
+                        onDismissRequest = { originExpanded = false }
+                    ) {
+                        stations.forEach { stn ->
+                            DropdownMenuItem(
+                                text = { Text("${stn.nameEn} (${stn.stationCode}) - ${stn.zone}") },
+                                onClick = {
+                                    originCode = stn.stationCode
+                                    originExpanded = false
+                                    validationError = null
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Destination Dropdown
+                Text(text = "Target Destination Station", fontSize = 11.sp, color = TextMuted)
+                Spacer(modifier = Modifier.height(4.dp))
+                ExposedDropdownMenuBox(
+                    expanded = destExpanded,
+                    onExpandedChange = { if (!isJourneyActive) destExpanded = !destExpanded }
+                ) {
+                    val destLabel = destStation?.let { "${it.nameEn} (${it.stationCode})" } ?: targetDestCode
+                    OutlinedTextField(
+                        value = destLabel,
+                        onValueChange = {},
+                        readOnly = true,
+                        enabled = !isJourneyActive,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = destExpanded) },
+                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true).fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextHigh,
+                            unfocusedTextColor = TextHigh,
+                            focusedBorderColor = RailAmber,
+                            unfocusedBorderColor = Navy700
+                        )
+                    )
+                    ExposedDropdownMenu(
+                        expanded = destExpanded,
+                        onDismissRequest = { destExpanded = false }
+                    ) {
+                        stations.forEach { stn ->
+                            DropdownMenuItem(
+                                text = { Text("${stn.nameEn} (${stn.stationCode}) - ${stn.zone}") },
+                                onClick = {
+                                    targetDestCode = stn.stationCode
+                                    destExpanded = false
+                                    validationError = null
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Corridor Badge
+                Surface(
+                    color = Navy700.copy(alpha = 0.35f),
+                    shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Corridor: $corridorInfo",
+                        color = RailAmber,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+
+                if (validationError != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(text = validationError!!, color = AlertRed, fontSize = 12.sp)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 if (!isJourneyActive) {
                     Button(
                         onClick = {
-                            val stn = destStation ?: return@Button
-                            viewModel.startJourneyGuardian("CSMT", stn.stationCode, stn.nameEn, stn.latitude, stn.longitude)
+                            if (originCode == targetDestCode) {
+                                validationError = "Origin and destination cannot be identical."
+                                return@Button
+                            }
+                            val stn = destStation
+                            if (stn == null) {
+                                validationError = "Destination station not found in offline database."
+                                return@Button
+                            }
+                            validationError = null
+                            viewModel.startJourneyGuardian(
+                                originCode = originCode,
+                                destinationCode = stn.stationCode,
+                                destinationName = stn.nameEn,
+                                lat = stn.latitude,
+                                lon = stn.longitude
+                            )
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = SafeGreen),

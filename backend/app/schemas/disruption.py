@@ -11,9 +11,10 @@ class DisruptionResponse(BaseModel):
     incident_type: str
     track_affected: str
     severity: str
-    status: str
+    status: str  # REPORTED | UNDER_VERIFICATION | CORROBORATED | CONFIRMED | RESOLVED | EXPIRED
     description: str
     source_attribution: str
+    source_category: str = "OFFICIAL"  # OFFICIAL | VERIFIED_FEED | PASSENGER_REPORT | HISTORICAL_SIMULATION
     speed_restriction_kmh: int
     is_track_blocked: bool
     estimated_delay_min: int

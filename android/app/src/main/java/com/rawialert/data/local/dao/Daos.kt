@@ -9,6 +9,7 @@ import com.rawialert.data.local.entity.ActiveJourneyEntity
 import com.rawialert.data.local.entity.CorridorEntity
 import com.rawialert.data.local.entity.CorridorStationEntity
 import com.rawialert.data.local.entity.DisruptionEntity
+import com.rawialert.data.local.entity.ServiceSummary
 import com.rawialert.data.local.entity.StationEntity
 import com.rawialert.data.local.entity.StoppingPatternEntity
 import kotlinx.coroutines.flow.Flow
@@ -52,7 +53,7 @@ interface StoppingPatternDao {
     suspend fun getPatternForService(serviceCode: String): List<StoppingPatternEntity>
 
     @Query("SELECT DISTINCT serviceCode, serviceName, corridorId, serviceType, direction FROM stopping_patterns")
-    suspend fun getDistinctServices(): List<StoppingPatternEntity>
+    suspend fun getDistinctServices(): List<ServiceSummary>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPatterns(patterns: List<StoppingPatternEntity>)

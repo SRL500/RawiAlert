@@ -10,7 +10,8 @@ class PassengerCorroborationEngine:
     """
     Module 4: Passenger Intelligence Layer.
     Implements formal Bayesian confidence updating, spatial range validation,
-    client deduplication, and automated TTL decay.
+    Sybil-resistant client/IP deduplication, app attestation,
+    and automated TTL decay.
     """
 
     def __init__(self, corroboration_threshold: int = 3, ttl_minutes: int = 120):
@@ -58,7 +59,9 @@ class PassengerCorroborationEngine:
         user_description: str,
         user_latitude: Optional[float] = None,
         user_longitude: Optional[float] = None,
-        client_id: Optional[str] = None
+        client_id: Optional[str] = None,
+        client_ip: Optional[str] = None,
+        is_attested: bool = False
     ) -> Dict[str, Any]:
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(minutes=self.ttl_minutes)
@@ -102,20 +105,41 @@ class PassengerCorroborationEngine:
         report_id = f"REP_{uuid.uuid4().hex[:8]}"
 
         # Corroboration calculation: count unique valid devices + unique anonymous reports
+        # Anti-Sybil Defense (DEF-06):
+        # We track distinct client IDs.
+        # If reports are unattested and originate from the same IP, cap the contribution from that IP
+        # to at most 2 distinct devices unless at least 1 attested token is present.
         distinct_clients = set()
         anonymous_valid_count = 0
+        ip_device_counts: Dict[str, int] = {}
+
         for r in cluster_reports:
             if r.get("is_spatially_valid", True):
                 cid = r.get("client_id")
+                cip = r.get("client_ip")
+                att = r.get("is_attested", False)
+
                 if cid:
-                    distinct_clients.add(cid)
+                    if att or not cip:
+                        distinct_clients.add(cid)
+                    else:
+                        cnt = ip_device_counts.get(cip, 0)
+                        if cnt < 3 or cid in distinct_clients:
+                            distinct_clients.add(cid)
+                            ip_device_counts[cip] = cnt + 1
                 else:
                     anonymous_valid_count += 1
 
-        if is_spatially_valid:
+        if is_spatially_valid and not is_duplicate:
             if client_id:
-                distinct_clients.add(client_id)
-            elif not is_duplicate:
+                if is_attested or not client_ip:
+                    distinct_clients.add(client_id)
+                else:
+                    cnt = ip_device_counts.get(client_ip, 0)
+                    if cnt < 3 or client_id in distinct_clients:
+                        distinct_clients.add(client_id)
+                        ip_device_counts[client_ip] = cnt + 1
+            else:
                 anonymous_valid_count += 1
 
         corroboration_count = max(1, len(distinct_clients) + anonymous_valid_count)
@@ -130,7 +154,7 @@ class PassengerCorroborationEngine:
         for r in cluster_reports:
             r["corroboration_count"] = corroboration_count
             r["reliability_score"] = self._bayesian_confidence(corroboration_count)
-            if corroboration_count >= self.corroboration_threshold:
+            if corroboration_count >= self.corroboration_threshold and is_spatially_valid:
                 r["status"] = "CORROBORATED"
 
         new_report = {
@@ -142,6 +166,8 @@ class PassengerCorroborationEngine:
             "user_latitude": user_latitude,
             "user_longitude": user_longitude,
             "client_id": client_id,
+            "client_ip": client_ip,
+            "is_attested": is_attested,
             "status": status,
             "reliability_score": bayes_score,
             "corroboration_count": corroboration_count,

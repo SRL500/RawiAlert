@@ -17,10 +17,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rawialert.ui.theme.*
+import com.rawialert.ui.viewmodel.RailwayViewModel
 
 @Composable
-fun SimulationScreen() {
-    var isSimRunning by remember { mutableStateOf(false) }
+fun SimulationScreen(viewModel: RailwayViewModel) {
+    val scenarios by viewModel.simulationScenarios.collectAsState()
+    val simResult by viewModel.simulationResult.collectAsState()
+    val isRunning by viewModel.isSimulationRunning.collectAsState()
+
+    var selectedScenarioId by remember { mutableStateOf("HIST_2026_10_26_KANJURMARG_BHANDUP") }
 
     Column(
         modifier = Modifier
@@ -40,12 +45,12 @@ fun SimulationScreen() {
             )
         }
         Text(
-            text = "Digital twin disruption injection and historical replay engine.",
-            fontSize = 13.sp,
+            text = "Disruption injection sandbox & historical case study replay engine.",
+            fontSize = 12.sp,
             color = TextMuted
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Scenario Card
         Card(
@@ -56,15 +61,15 @@ fun SimulationScreen() {
             Column(modifier = Modifier.padding(16.dp)) {
                 Surface(color = AlertRed.copy(alpha = 0.25f), shape = RoundedCornerShape(6.dp)) {
                     Text(
-                        text = "HISTORICAL CASE STUDY",
+                        text = "HISTORICAL CASE STUDY (SIMULATED)",
                         color = AlertRed,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = "Kanjurmarg-Bhandup Relay Fire & Thane OHE Failure (Oct 26, 2026)",
@@ -86,34 +91,47 @@ fun SimulationScreen() {
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
-                        onClick = { isSimRunning = true },
+                        onClick = { viewModel.runSimulation(selectedScenarioId) },
+                        enabled = !isRunning,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (isSimRunning) SafeGreen else RailAmber),
+                        colors = ButtonDefaults.buttonColors(containerColor = if (simResult != null) SafeGreen else RailAmber),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Navy900)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = if (isSimRunning) "Injected" else "Run Simulation", color = Navy900, fontWeight = FontWeight.Bold)
+                        if (isRunning) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Navy900, strokeWidth = 2.dp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                        } else {
+                            Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Navy900)
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        Text(
+                            text = if (simResult != null) "Injected" else "Run Simulation",
+                            color = Navy900,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     OutlinedButton(
-                        onClick = { isSimRunning = false },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextHigh)
+                        onClick = { viewModel.resetSimulation() },
+                        enabled = !isRunning,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Reset")
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null, tint = RailAmber)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Reset", color = TextHigh)
                     }
                 }
             }
         }
 
-        if (isSimRunning) {
+        // Live Simulation Results
+        if (simResult != null) {
             Spacer(modifier = Modifier.height(20.dp))
+            val result = simResult!!
 
             Text(
-                text = "SIMULATION TOPOLOGY IMPACT",
+                text = "SIMULATION TELEMETRY & NETWORK IMPACT",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextMuted,
@@ -127,20 +145,47 @@ fun SimulationScreen() {
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(text = "• VK - BND (Fast Track): BLOCKED (Signal Relay Failure, +60 min delay)", color = AlertRed, fontSize = 13.sp)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = "• MLND - TNA (Slow Track): Speed restricted to 15 km/h (+35 min delay)", color = CautionYellow, fontSize = 13.sp)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = "• CLA - GC: Upstream train bunching detected (Headway 22 mins)", color = TextHigh, fontSize = 13.sp)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Surface(color = SafeGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Status: ${result.status} (Scenario: ${result.scenarioId})",
+                        fontWeight = FontWeight.Bold,
+                        color = RailAmber,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(text = "Blocked Tracks: ${result.blockedTracks.joinToString(", ")}", color = AlertRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = "Delayed Sections: ${result.delayedSections.joinToString(", ")}", color = CautionYellow, fontSize = 12.sp)
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(text = "Cascading Effects:", fontWeight = FontWeight.Bold, color = TextHigh, fontSize = 12.sp)
+                    result.cascadingEffects.forEach { eff ->
+                        Text(text = "• [${eff.zone}] ${eff.impact}", color = TextMuted, fontSize = 12.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(text = "Verified Historical Facts:", fontWeight = FontWeight.Bold, color = SafeGreen, fontSize = 12.sp)
+                    result.verifiedFacts.forEach { fact ->
+                        Text(text = "✓ $fact", color = TextHigh, fontSize = 12.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(text = "Simulated Mathematical Assumptions:", fontWeight = FontWeight.Bold, color = RailAmber, fontSize = 12.sp)
+                    result.simulatedAssumptions.forEach { asm ->
+                        Text(text = "⚠ $asm", color = TextMuted, fontSize = 12.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Surface(
+                        color = Navy700.copy(alpha = 0.4f),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
-                            text = "Rerouting active: Diverting passengers via Ghatkopar Metro Line 1 & Western Railway",
-                            color = SafeGreen,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            text = "Safety Notice: ${result.simulationNotes}",
+                            color = TextMuted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(8.dp)
                         )
                     }
                 }

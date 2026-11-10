@@ -9,4 +9,5 @@
     <color name="caution_yellow">#FFA000</color>
     <color name="text_high_contrast">#FFFFFF</color>
     <color name="text_muted">#B0BEC5</color>
+    <color name="ic_launcher_background">#070F2B</color>
 </resources>
