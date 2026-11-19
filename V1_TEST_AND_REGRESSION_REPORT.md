@@ -12,7 +12,7 @@
 
 | Category | Test File | Tests | Status |
 |:---|:---|:---:|:---:|
-| API Security | `test_api_security_extended.py` | 9 | ✅ ALL PASS |
+| API Security | `test_api_security_extended.py` | 14 | ✅ ALL PASS |
 | Station API | `test_api_stations.py` | 4 | ✅ ALL PASS |
 | Audit Edge Cases | `test_audit_edge_cases.py` | 4 | ✅ ALL PASS |
 | Crowdsource | `test_crowdsource_corroboration.py` | 1 | ✅ ALL PASS |
@@ -21,16 +21,16 @@
 | Security & Reliability | `test_security_reliability.py` | 7 | ✅ ALL PASS |
 | Simulation Engine | `test_simulation_engine.py` | 1 | ✅ ALL PASS |
 | Smart Boarding | `test_smart_boarding.py` | 4 | ✅ ALL PASS |
-| **Backend Subtotal** | | **44** | **✅** |
+| **Backend Subtotal** | | **49** | **✅** |
 | Android Algorithm Mirror | `android_logic_validation.py` | 6 | ✅ ALL PASS |
 | Android JUnit | `TrackJourneyProgressTest.kt` | 6 | ✅ (compile verified) |
-| **Total** | | **50+** | **✅** |
+| **Total** | | **55+** | **✅** |
 
 ---
 
 ## 2. Backend Test Details
 
-### 2.1 API Security Extended (9 tests)
+### 2.1 API Security Extended (14 tests)
 
 | Test | Validates |
 |:---|:---|
@@ -43,6 +43,11 @@
 | `test_short_description_rejected` | Enforces minimum description length (10 chars) |
 | `test_simulation_disruptions_have_source_category` | Simulation disruptions include `source_category` field |
 | `test_baseline_disruption_has_official_source` | Baseline disruption marked as `OFFICIAL` source |
+| `test_confidence_no_disruptions_no_transfers` | Clean route returns base confidence 0.95 |
+| `test_confidence_decreases_with_transfers` | 1 transfer → 0.90, 2 transfers → 0.85 |
+| `test_confidence_decreases_with_disrupted_edges` | 3 disrupted edges → penalty applied |
+| `test_confidence_floor_at_050` | Extreme penalties clamp at floor 0.50 |
+| `test_alternative_route_has_dynamic_confidence` | API returns dynamic scores in [0.50, 0.95] |
 
 ### 2.2 Station API (4 tests)
 
@@ -128,7 +133,7 @@ Note: Development machine thresholds are relaxed due to concurrent build process
 
 ## 5. Regression Risk Assessment
 
-- **LOW RISK:** All 44 backend tests pass consistently.
+- **LOW RISK:** All 49 backend tests pass consistently.
 - **LOW RISK:** All 6 Android algorithm mirror tests pass.
 - **MEDIUM RISK:** Performance benchmark test is environment-sensitive (relaxed thresholds for CI).
 - **BLOCKED:** Android instrumented tests require physical device (DEF-02).

@@ -21,7 +21,7 @@
 | **Milestone 5** | Railway Data & Source-Aware Disruption Integration | P2 | ✅ COMPLETE | `V1_RAILWAY_DATA_INTEGRATION_REPORT.md`, source categories | - |
 | **Milestone 6** | UI/UX Product Refinement | P2 | ✅ COMPLETE | Sanketra Saathi branding, trilingual, deprecation fixes | DEF-04, DEF-07 |
 | **Milestone 7** | Offline-First Reliability Verification | P2 | ✅ COMPLETE | `V1_OFFLINE_RELIABILITY_REPORT.md`, GPS filtering, Room prepopulation | - |
-| **Milestone 8** | Automated Testing & Regression Suite | P1 | ✅ COMPLETE | `V1_TEST_AND_REGRESSION_REPORT.md`, 44 backend + 6 Android = 50 tests | - |
+| **Milestone 8** | Automated Testing & Regression Suite | P1 | ✅ COMPLETE | `V1_TEST_AND_REGRESSION_REPORT.md`, 49 backend + 6 Android = 55 tests | - |
 | **Milestone 9** | Physical & Supervised Device Validation Protocol | P1 | ⚠️ BLOCKED | `V1_PHYSICAL_DEVICE_TEST_PLAN.md`, no device connected | DEF-02 |
 | **Milestone 10** | Release & Deployment Preparation | P1 | ✅ COMPLETE | `V1_RELEASE_PREPARATION_REPORT.md`, `V1_KNOWN_LIMITATIONS.md`, APK | - |
 
@@ -88,3 +88,4 @@
 - **2026-11-10T04:00: M8 COMPLETE:** 9 new security tests added, total 44 backend + 6 Android = 50 tests all pass.
 - **2026-11-10T04:30: M9 BLOCKED:** Physical device test plan created. DEF-02: no device connected (`adb devices` empty).
 - **2026-11-10T08:30: M10 COMPLETE:** BuildConfig environment switching, all 6 reports generated, APK built, final regression 50/50 pass.
+- **2026-11-17: POST-AUDIT IMPROVEMENTS (commit `5811971`):** Dynamic route confidence scoring (LIM-13 resolved), CORS env-var origins, health import cleanup, HTTP error fallback in RailwayRepository, SmartBoardingScreen loading indicator, SimulationScreen error card, DisruptionsScreen cache timestamps, ViewModel error handling. 5 new confidence tests added (backend: 49, combined: 55). Known limitations: 3 resolved (LIM-08, LIM-11, LIM-13), 12 remaining.
