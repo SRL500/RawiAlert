@@ -25,6 +25,7 @@ import com.rawialert.ui.viewmodel.RailwayViewModel
 fun SmartBoardingScreen(viewModel: RailwayViewModel) {
     val stations by viewModel.stations.collectAsState()
     val boardingResult by viewModel.boardingResult.collectAsState()
+    val isLoadingBoarding by viewModel.isLoadingBoarding.collectAsState()
 
     var selectedOrigin by remember { mutableStateOf("CSMT") }
     var selectedDest by remember { mutableStateOf("NHU") } // Default Nahur to demo Fast skip
@@ -102,10 +103,19 @@ fun SmartBoardingScreen(viewModel: RailwayViewModel) {
                     onClick = {
                         viewModel.verifyBoarding(selectedService, selectedOrigin, selectedDest)
                     },
+                    enabled = !isLoadingBoarding,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = RailAmber),
                     shape = RoundedCornerShape(8.dp)
                 ) {
+                    if (isLoadingBoarding) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = Navy900,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
                     Text(text = "Verify Boarding Decision", color = Navy900, fontWeight = FontWeight.Bold)
                 }
             }

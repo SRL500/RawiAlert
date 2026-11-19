@@ -125,6 +125,9 @@ class RailwayRepository(
                     }
                     database.stoppingPatternDao().insertPatterns(patterns)
                     return@withContext
+                } else {
+                    // HTTP error (4xx/5xx) — server reachable but responded with error
+                    seedOfflineDefaults()
                 }
             } catch (e: Exception) {
                 // Network unavailable during initial launch - insert essential offline station pack

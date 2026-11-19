@@ -196,6 +196,23 @@ fun DisruptionsScreen(viewModel: RailwayViewModel) {
                     }
                 } else {
                     // Render local cached disruptions from Room
+                    if (localDisruptions.isNotEmpty()) {
+                        val latestTimestamp = localDisruptions.maxOf { it.timestamp }
+                        val minutesAgo = ((System.currentTimeMillis() - latestTimestamp) / 60000).coerceAtLeast(0)
+                        val freshnessText = when {
+                            minutesAgo < 1 -> "just now"
+                            minutesAgo < 60 -> "$minutesAgo min ago"
+                            minutesAgo < 1440 -> "${minutesAgo / 60}h ${minutesAgo % 60}m ago"
+                            else -> "${minutesAgo / 1440}d ago"
+                        }
+                        Text(
+                            text = "⏱ Last updated: $freshnessText (offline cache)",
+                            color = CautionYellow,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
                     localDisruptions.forEach { inc ->
                         Card(
                             colors = CardDefaults.cardColors(containerColor = CardDark),

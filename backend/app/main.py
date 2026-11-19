@@ -10,7 +10,9 @@ from app.api.v1.reports import router as reports_router
 from app.api.v1.simulation import router as simulation_router
 from app.api.v1.sync import router as sync_router
 from app.db.session import engine, Base
+from app.services.graph_service import graph_engine
 import datetime
+import os
 
 # Create database tables if not exist
 Base.metadata.create_all(bind=engine)
@@ -63,6 +65,6 @@ def health_check():
     return {
         "status": "HEALTHY",
         "database": "CONNECTED",
-        "graph_nodes": len(from_graph := __import__("app.services.graph_service", fromlist=["graph_engine"]).graph_engine.graph.nodes),
-        "graph_edges": len(__import__("app.services.graph_service", fromlist=["graph_engine"]).graph_engine.graph.edges)
+        "graph_nodes": len(graph_engine.graph.nodes),
+        "graph_edges": len(graph_engine.graph.edges)
     }

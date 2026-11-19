@@ -190,13 +190,19 @@ class RailwayGraphEngine:
         # Graph with active disruptions applied
         G_disrupted = self.apply_disruptions(active_disruptions)
 
+        # Count disrupted edges for confidence scoring
+        disrupted_edges_count = 0
+        for d in active_disruptions:
+            if d.get("is_active", True):
+                disrupted_edges_count += len(self._get_affected_consecutive_segments(d))
+
         routes = []
 
         # 1. Direct path check in disrupted graph
         try:
             primary_path = nx.shortest_path(G_disrupted, origin, destination, weight="weight")
             primary_weight = nx.path_weight(G_disrupted, primary_path, weight="weight")
-            routes.append(self._format_route(G_disrupted, primary_path, primary_weight, "Primary Disruption-Adapted Route"))
+            routes.append(self._format_route(G_disrupted, primary_path, primary_weight, "Primary Disruption-Adapted Route", disrupted_edges_count))
         except nx.NetworkXNoPath:
             pass
 
@@ -216,7 +222,8 @@ class RailwayGraphEngine:
                     combined_weight = nx.path_weight(G_disrupted, combined_path, weight="weight")
                     route_obj = self._format_route(
                         G_disrupted, combined_path, combined_weight,
-                        f"Intermodal Transfer Route via {self.graph.nodes[hub].get('name_en', hub)}"
+                        f"Intermodal Transfer Route via {self.graph.nodes[hub].get('name_en', hub)}",
+                        disrupted_edges_count
                     )
                     # Deduplicate by weight
                     if not any(r["total_travel_time_min"] == route_obj["total_travel_time_min"] for r in routes):
@@ -228,7 +235,20 @@ class RailwayGraphEngine:
         routes.sort(key=lambda r: r["total_travel_time_min"])
         return routes[:3]
 
-    def _format_route(self, G: nx.MultiDiGraph, path: List[str], weight: float, title: str) -> Dict[str, Any]:
+    def _calculate_route_confidence(self, transfer_count: int, disrupted_edges_count: int) -> float:
+        """
+        Dynamically calculate route confidence score based on route complexity.
+        - Base confidence: 0.95
+        - Each transfer reduces confidence by 0.05
+        - Each disrupted edge bypassed reduces confidence by 0.03
+        - Minimum confidence: 0.50
+        """
+        base = 0.95
+        transfer_penalty = transfer_count * 0.05
+        disruption_penalty = disrupted_edges_count * 0.03
+        return max(0.50, round(base - transfer_penalty - disruption_penalty, 2))
+
+    def _format_route(self, G: nx.MultiDiGraph, path: List[str], weight: float, title: str, disrupted_edges_count: int = 0) -> Dict[str, Any]:
         steps = []
         total_dist = 0.0
         transfers = 0
@@ -281,7 +301,7 @@ class RailwayGraphEngine:
             "avoids_disruption_areas": [],
             "steps": steps,
             "risk_level": "LOW" if transfers <= 1 else "MEDIUM",
-            "confidence_score": 0.92
+            "confidence_score": self._calculate_route_confidence(transfers, disrupted_edges_count)
         }
 
 graph_engine = RailwayGraphEngine()

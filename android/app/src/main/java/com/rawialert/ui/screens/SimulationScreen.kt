@@ -24,6 +24,7 @@ fun SimulationScreen(viewModel: RailwayViewModel) {
     val scenarios by viewModel.simulationScenarios.collectAsState()
     val simResult by viewModel.simulationResult.collectAsState()
     val isRunning by viewModel.isSimulationRunning.collectAsState()
+    val errorMsg by viewModel.errorMessage.collectAsState()
 
     var selectedScenarioId by remember { mutableStateOf("HIST_2026_10_26_KANJURMARG_BHANDUP") }
 
@@ -122,6 +123,23 @@ fun SimulationScreen(viewModel: RailwayViewModel) {
                         Text(text = "Reset", color = TextHigh)
                     }
                 }
+            }
+        }
+
+        // Error message display
+        if (errorMsg != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = AlertRed.copy(alpha = 0.15f)),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = errorMsg ?: "",
+                    color = AlertRed,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
             }
         }
 

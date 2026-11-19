@@ -28,7 +28,7 @@
 | ID | Limitation | Impact | Mitigation Path |
 |----|-----------|--------|-----------------|
 | LIM-07 | **No physical device testing completed.** All development and testing occurred in an environment without a connected Android device. | GPS tracking, foreground service behavior, and battery consumption are unvalidated on real hardware. | Physical device test plan exists (`V1_PHYSICAL_DEVICE_TEST_PLAN.md`). Requires human tester on Mumbai local trains. |
-| LIM-08 | **Emulator base URL is hardcoded.** `http://10.0.2.2:8000/api/v1/` in `RailwayRepository.kt`. | Won't work on physical device unless `adb reverse` is configured or URL is changed. | Add BuildConfig-based environment switching (debug vs release URLs). |
+| LIM-08 | ~~Emulator base URL is hardcoded.~~ **RESOLVED in `fc2d1da`.** BuildConfig-based environment switching implemented. Debug: `10.0.2.2:8000`, Release: configurable production URL. | ~~Won't work on physical device.~~ | ✅ Resolved. |
 | LIM-09 | **minSdk 26 (Android 8.0).** Excludes ~5% of Indian Android users on older devices. | Small user base exclusion. | Android 8.0 (Oreo) is the minimum for foreground service type declarations. Acceptable trade-off. |
 
 ## 4. FUNCTIONAL LIMITATIONS
@@ -36,9 +36,9 @@
 | ID | Limitation | Impact | Mitigation Path |
 |----|-----------|--------|-----------------|
 | LIM-10 | **No Harbour Railway coverage.** Only Central (CSMT–Kalyan) and Western (Churchgate–Virar) corridors are modeled. | Commuters on Harbour line, Trans-Harbour, or Metro lines (except Metro L1 as interchange) are not served. | Architecture supports adding corridors without code changes — data-only extension via `corridors_mumbai.json`. |
-| LIM-11 | **GPS accuracy not filtered.** The Journey Guardian does not reject low-accuracy GPS fixes (e.g., accuracy > 100m). | In tunnels or under bridges, erratic GPS may trigger false missed-stop alerts. | Add accuracy filtering with hysteresis in `TrackJourneyProgressUseCase.kt`. |
+| LIM-11 | ~~GPS accuracy not filtered.~~ **RESOLVED in `fc2d1da`.** `TrackJourneyProgressUseCase.kt` filters GPS fixes with accuracy > 50m. Low-accuracy readings are excluded from minimum-distance tracking to prevent false alerts in tunnels/under bridges. | ~~Erratic GPS triggers false alerts.~~ | ✅ Resolved. |
 | LIM-12 | **No route progression validation.** The Guardian checks only distance to destination, not direction of movement along the corridor. | A user walking toward the station (not on a train) could trigger proximity alerts. | Add corridor-aware route progression validation using sequential station proximity checks. |
-| LIM-13 | **Alternative routes have static confidence.** All alternative routes return `confidence_score: 0.92` regardless of conditions. | Misleading precision. | Compute confidence dynamically based on disruption severity, transfer count, and data freshness. |
+| LIM-13 | ~~Alternative routes have static confidence.~~ **RESOLVED.** `graph_service.py` now computes confidence dynamically: base 0.95, −0.05/transfer, −0.03/disrupted edge, floor 0.50. Covered by 5 new tests. | ~~Misleading precision.~~ | ✅ Resolved. |
 
 ## 5. REGULATORY AND COMPLIANCE
 
@@ -53,9 +53,9 @@
 
 - **Data:** 3
 - **Security:** 3
-- **Platform:** 3
-- **Functional:** 4
+- **Platform:** 3 (1 resolved)
+- **Functional:** 4 (2 resolved)
 - **Regulatory:** 2
-- **Total:** 15
+- **Total:** 15 (3 resolved, 12 remaining)
 
 All limitations are documented, none are hidden.

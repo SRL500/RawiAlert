@@ -13,12 +13,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./data/mumbai_railway.db"
     
     # CORS
-    CORS_ORIGINS: List[str] = [
-        "http://localhost:3000",
-        "http://localhost:8000",
-        "http://10.0.2.2:8000",
-        "*"
-    ]
+    CORS_ORIGINS: List[str] = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://localhost:8080"
+    ).split(",")
     
     # Graph Engine & Disruption
     GRAPH_CACHE_TTL_SECONDS: int = 300

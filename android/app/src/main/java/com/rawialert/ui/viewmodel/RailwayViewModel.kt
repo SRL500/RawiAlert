@@ -39,6 +39,9 @@ class RailwayViewModel(application: Application) : AndroidViewModel(application)
     private val _boardingResult = MutableStateFlow<BoardingResult?>(null)
     val boardingResult: StateFlow<BoardingResult?> = _boardingResult.asStateFlow()
 
+    private val _isLoadingBoarding = MutableStateFlow(false)
+    val isLoadingBoarding: StateFlow<Boolean> = _isLoadingBoarding.asStateFlow()
+
     private val _isJourneyActive = MutableStateFlow(false)
     val isJourneyActive: StateFlow<Boolean> = _isJourneyActive.asStateFlow()
 
@@ -101,8 +104,10 @@ class RailwayViewModel(application: Application) : AndroidViewModel(application)
     // --- Smart Boarding ---
     fun verifyBoarding(serviceCode: String, originCode: String, destinationCode: String) {
         viewModelScope.launch {
+            _isLoadingBoarding.value = true
             val result = verifyBoardingUseCase(serviceCode, originCode, destinationCode)
             _boardingResult.value = result
+            _isLoadingBoarding.value = false
         }
     }
 
@@ -210,7 +215,10 @@ class RailwayViewModel(application: Application) : AndroidViewModel(application)
             res.onSuccess {
                 _reportFeed.value = it.reports
             }.onFailure {
-                // Ignore failure if offline
+                // Offline — report feed unavailable, keep existing cached list
+                if (_reportFeed.value.isEmpty()) {
+                    _errorMessage.value = "Community reports unavailable offline"
+                }
             }
             _isLoadingReports.value = false
         }
