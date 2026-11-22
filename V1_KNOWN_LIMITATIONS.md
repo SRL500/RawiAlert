@@ -39,6 +39,7 @@
 | LIM-11 | ~~GPS accuracy not filtered.~~ **RESOLVED in `fc2d1da`.** `TrackJourneyProgressUseCase.kt` filters GPS fixes with accuracy > 50m. Low-accuracy readings are excluded from minimum-distance tracking to prevent false alerts in tunnels/under bridges. | ~~Erratic GPS triggers false alerts.~~ | ✅ Resolved. |
 | LIM-12 | **No route progression validation.** The Guardian checks only distance to destination, not direction of movement along the corridor. | A user walking toward the station (not on a train) could trigger proximity alerts. | Add corridor-aware route progression validation using sequential station proximity checks. |
 | LIM-13 | ~~Alternative routes have static confidence.~~ **RESOLVED.** `graph_service.py` now computes confidence dynamically: base 0.95, −0.05/transfer, −0.03/disrupted edge, floor 0.50. Covered by 5 new tests. | ~~Misleading precision.~~ | ✅ Resolved. |
+| LIM-16 | ~~GPS arrival latch fires without accuracy check.~~ **RESOLVED in field validation (`3d75c72`).** Arrival latch (`distKm <= 0.8`) now requires `isAccuracyAcceptable` (accuracy ≤ 50m). Prevents false arrival from GPS jumps in tunnels/under bridges. Covered by `test_location_jump_does_not_trigger_false_arrival`. | ~~False arrival in tunnel.~~ | ✅ Resolved. |
 
 ## 5. REGULATORY AND COMPLIANCE
 
@@ -54,8 +55,15 @@
 - **Data:** 3
 - **Security:** 3
 - **Platform:** 3 (1 resolved)
-- **Functional:** 4 (2 resolved)
+- **Functional:** 5 (3 resolved)
 - **Regulatory:** 2
-- **Total:** 15 (3 resolved, 12 remaining)
+- **Total:** 16 (4 resolved, 12 remaining)
 
 All limitations are documented, none are hidden.
+
+---
+
+## 7. FIELD VALIDATION UPDATES (2026-11-22)
+
+- **LIM-16 added and resolved:** GPS arrival accuracy guard discovered during field validation testing. Fixed in commit `3d75c72`.
+- **Full triage:** See `V1_REMAINING_LIMITATIONS_TRIAGE.md` for detailed triage of all 16 limitations.

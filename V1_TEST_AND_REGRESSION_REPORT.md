@@ -2,8 +2,8 @@
 
 **Product:** Sanketra Saathi (संकेत साथी)  
 **Repository Codename:** RawiAlert  
-**Baseline Commit:** `e600946`  
-**Report Date:** 2026-11-10  
+**Baseline Commit:** `e600946` → Updated through `3d75c72`  
+**Report Date:** 2026-11-10 (Updated 2026-11-22)  
 **Test Environment:** Windows 11, Python 3.11.9, JDK 17 (Temurin 17.0.21)
 
 ---
@@ -21,10 +21,11 @@
 | Security & Reliability | `test_security_reliability.py` | 7 | ✅ ALL PASS |
 | Simulation Engine | `test_simulation_engine.py` | 1 | ✅ ALL PASS |
 | Smart Boarding | `test_smart_boarding.py` | 4 | ✅ ALL PASS |
-| **Backend Subtotal** | | **49** | **✅** |
+| Field Validation Scenarios | `test_field_validation_scenarios.py` | 43 | ✅ ALL PASS |
+| **Backend Subtotal** | | **92** | **✅** |
 | Android Algorithm Mirror | `android_logic_validation.py` | 6 | ✅ ALL PASS |
 | Android JUnit | `TrackJourneyProgressTest.kt` | 6 | ✅ (compile verified) |
-| **Total** | | **55+** | **✅** |
+| **Total** | | **98+** | **✅** |
 
 ---
 
@@ -133,7 +134,32 @@ Note: Development machine thresholds are relaxed due to concurrent build process
 
 ## 5. Regression Risk Assessment
 
-- **LOW RISK:** All 49 backend tests pass consistently.
+- **LOW RISK:** All 92 backend tests pass consistently.
 - **LOW RISK:** All 6 Android algorithm mirror tests pass.
 - **MEDIUM RISK:** Performance benchmark test is environment-sensitive (relaxed thresholds for CI).
 - **BLOCKED:** Android instrumented tests require physical device (DEF-02).
+
+---
+
+## 6. Field Validation Test Suite (Added 2026-11-22)
+
+43 new tests in `test_field_validation_scenarios.py` covering:
+
+| Class | Tests | Coverage |
+|:---|:---:|:---|
+| TestScenarioA_JourneyCompletion | 3 | Approach, arrival, latch verification |
+| TestScenarioB_GPSAccuracyDegradation | 2 | Low accuracy handling, SEARCHING_GPS |
+| TestScenarioC_MissedStation | 2 | Consecutive overshoot detection |
+| TestScenarioD_WrongDirection | 2 | Divergence detection |
+| TestScenarioE_FastTrainSkips | 3 | Stopping pattern validation |
+| TestScenarioF_SingleDisruption | 3 | Edge blocking, alternative routing |
+| TestScenarioG_MultipleDisruptions | 3 | Multi-disruption, Metro alternative |
+| TestScenarioH_ConflictingReports | 3 | Bayesian, spatial outlier |
+| TestOfflineAndRestart | 4 | Offline caching, restart behavior |
+| TestStaleData | 2 | Timestamp comparison, fresh priority |
+| TestGPSEdgeCases | 4 | GPS jump, boundary, duplicate, low accuracy |
+| TestSafetyInvariants | 2 | No track walking, confidence range |
+| TestDataIntegrity | 4 | 55 stations, interchanges, coordinates |
+| TestPerformanceFieldReady | 3 | Route calc, boarding verify, haversine |
+
+All 43 tests pass. See `V1_END_TO_END_SCENARIO_RESULTS.md` for detailed results.

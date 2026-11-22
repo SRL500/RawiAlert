@@ -47,11 +47,11 @@
 
 | Test Suite | Count | Result | Timestamp |
 | :--- | :---: | :---: | :--- |
-| Backend pytest (`tests/backend/`) | 44 | ✅ ALL PASS | 2026-11-10T08:22 |
-| Android algorithm mirror (`tests/android_logic_validation.py`) | 6 | ✅ ALL PASS | 2026-11-10T08:22 |
-| Android `compileDebugKotlin` | - | ✅ BUILD SUCCESSFUL | 2026-11-10T08:21 |
-| Android `assembleDebug` | - | ✅ BUILD SUCCESSFUL (18.6 MB APK) | 2026-11-10T08:21 |
-| **Total Tests** | **50** | **✅ ALL PASS** | |
+| Backend pytest (`tests/backend/`) | 92 | ✅ ALL PASS | 2026-11-22T06:20 |
+| Android algorithm mirror (`tests/android_logic_validation.py`) | 6 | ✅ ALL PASS | 2026-11-22T06:20 |
+| Android `compileDebugKotlin` | - | ✅ BUILD SUCCESSFUL | 2026-11-22 |
+| Android `assembleDebug` | - | ✅ BUILD SUCCESSFUL (18.6 MB APK) | 2026-11-22 |
+| **Total Tests** | **98** | **✅ ALL PASS** | |
 
 ---
 
@@ -72,6 +72,16 @@
 | Known Limitations | `V1_KNOWN_LIMITATIONS.md` | ✅ |
 | Release Preparation | `V1_RELEASE_PREPARATION_REPORT.md` | ✅ |
 | Master Tracker | `V1_DEVELOPMENT_MASTER_TRACKER.md` | ✅ |
+| Remaining Limitations Triage | `V1_REMAINING_LIMITATIONS_TRIAGE.md` | ✅ |
+| Physical Device Execution | `V1_PHYSICAL_DEVICE_EXECUTION_REPORT.md` | ✅ |
+| End-to-End Scenario Results | `V1_END_TO_END_SCENARIO_RESULTS.md` | ✅ |
+| Journey Guardian Validation | `V1_JOURNEY_GUARDIAN_VALIDATION.md` | ✅ |
+| Disruption Engine Validation | `V1_DISRUPTION_ENGINE_VALIDATION.md` | ✅ |
+| Offline Field Validation | `V1_OFFLINE_FIELD_VALIDATION.md` | ✅ |
+| Security and Privacy Review | `V1_SECURITY_AND_PRIVACY_REVIEW.md` | ✅ |
+| Performance and Battery | `V1_PERFORMANCE_AND_BATTERY_REPORT.md` | ✅ |
+| Pilot Readiness Decision | `V1_PILOT_READINESS_DECISION.md` | ✅ |
+| Field Validation Master Report | `V1_FIELD_VALIDATION_MASTER_REPORT.md` | ✅ |
 
 ---
 
@@ -89,3 +99,4 @@
 - **2026-11-10T04:30: M9 BLOCKED:** Physical device test plan created. DEF-02: no device connected (`adb devices` empty).
 - **2026-11-10T08:30: M10 COMPLETE:** BuildConfig environment switching, all 6 reports generated, APK built, final regression 50/50 pass.
 - **2026-11-17: POST-AUDIT IMPROVEMENTS (commit `5811971`):** Dynamic route confidence scoring (LIM-13 resolved), CORS env-var origins, health import cleanup, HTTP error fallback in RailwayRepository, SmartBoardingScreen loading indicator, SimulationScreen error card, DisruptionsScreen cache timestamps, ViewModel error handling. 5 new confidence tests added (backend: 49, combined: 55). Known limitations: 3 resolved (LIM-08, LIM-11, LIM-13), 12 remaining.
+- **2026-11-22: FIELD VALIDATION PHASE (commit `3d75c72`):** GPS arrival accuracy guard bug discovered and fixed (LIM-16 added and resolved). 43 new field validation tests added covering scenarios A–L (journey completion, GPS edge cases, missed stops, wrong direction, fast/slow patterns, disruptions, conflicting reports, offline, restart, stale data, safety invariants, performance). Total tests: 92 backend + 6 Android = 98. 10 new validation documents created. Full limitations triage: 4 resolved, 4 open, 8 deferred/by-design. Pilot readiness decision: B — Conditionally ready for supervised pilot testing.
