@@ -60,7 +60,7 @@ class TrackJourneyProgressEngine:
             return AlertLevel.MISSED_STOP, dist_km
         if self.consecutive_divergence >= 4:
             return AlertLevel.ROUTE_DEVIATION, dist_km
-        if dist_km <= 0.8:
+        if is_acc_ok and dist_km <= 0.8:
             self.has_latched_arrival = True
             return AlertLevel.DESTINATION_ARRIVED, dist_km
         if dist_km <= 2.0:

@@ -87,8 +87,9 @@ class TrackJourneyProgressUseCase {
                     false
                 )
             }
-            // Arrival threshold (800m)
-            distKm <= 0.8 -> {
+            // Arrival threshold (800m) — requires acceptable GPS accuracy to prevent
+            // false arrival from GPS jumps in tunnels or under bridges
+            isAccuracyAcceptable && distKm <= 0.8 -> {
                 hasLatchedArrival = true
                 Triple(
                     AlertLevel.DESTINATION_ARRIVED,
