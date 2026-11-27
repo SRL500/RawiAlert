@@ -1,8 +1,12 @@
 package com.rawialert.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -41,11 +46,108 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: RailwayViewModel by viewModels()
 
+    // =========================================================================
+    // RUNTIME PERMISSION HANDLING
+    // Android 6.0+ requires explicit runtime permission requests for dangerous
+    // permissions. Without this, the app silently fails to receive GPS updates.
+    // =========================================================================
+
+    /**
+     * Step 1: Request foreground location (ACCESS_FINE_LOCATION + ACCESS_COARSE_LOCATION).
+     * On grant, proceed to request background location (Android 10+) and notifications (Android 13+).
+     */
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+        if (fineGranted || coarseGranted) {
+            // Foreground location granted — now request background location if needed
+            requestBackgroundLocationIfNeeded()
+        }
+        // If denied, app will show GPS-unavailable state in Journey Guardian.
+        // We do not force-close or loop — user can grant via Settings later.
+    }
+
+    /**
+     * Step 2: Request background location (ACCESS_BACKGROUND_LOCATION).
+     * Android 10+ requires this as a separate request AFTER foreground location is granted.
+     * This enables the foreground service to receive GPS updates when screen is off.
+     */
+    private val backgroundLocationLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        // Whether granted or not, proceed to notification permission
+        requestNotificationPermissionIfNeeded()
+    }
+
+    /**
+     * Step 3: Request notification permission (POST_NOTIFICATIONS).
+     * Android 13+ (API 33) requires explicit permission for showing notifications.
+     * Without this, the foreground service notification is suppressed.
+     */
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Permission flow complete. App will function with whatever permissions were granted.
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Request permissions on first launch (or if not yet granted)
+        requestLocationPermissions()
+
         setContent {
             RawiAlertTheme {
                 MainAppScaffold(viewModel)
+            }
+        }
+    }
+
+    private fun requestLocationPermissions() {
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!fineGranted) {
+            // Request foreground location permissions first
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        } else {
+            // Already have foreground location, check background + notifications
+            requestBackgroundLocationIfNeeded()
+        }
+    }
+
+    private fun requestBackgroundLocationIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val bgGranted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!bgGranted) {
+                backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                return
+            }
+        }
+        // Background location already granted or not needed — check notifications
+        requestNotificationPermissionIfNeeded()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val notifGranted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!notifGranted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }

@@ -86,7 +86,11 @@ class JourneyGuardianForegroundService : Service() {
                 stopSelf()
             }
         }
-        return START_NOT_STICKY
+        // START_REDELIVER_INTENT ensures Android re-delivers the last intent
+        // if the service is killed by the system (low memory, battery optimization).
+        // This allows the Journey Guardian to automatically resume GPS tracking
+        // after an app restart, using the same journey parameters.
+        return START_REDELIVER_INTENT
     }
 
     private fun setupLocationCallback() {

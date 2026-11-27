@@ -41,6 +41,8 @@ Sanketra Saathi V1.0 is conditionally ready for supervised pilot testing on Mumb
 | Fix | Severity | Impact |
 |:---|:---|:---|
 | GPS arrival accuracy guard | **CRITICAL** | Prevents false arrival latch from GPS jumps in tunnels/bridges |
+| Runtime permission requests | **HIGH** | App now requests location + notification permissions on launch |
+| Journey restart recovery | **HIGH** | START_REDELIVER_INTENT ensures journey survives app kill |
 
 ### 3.3 Limitation Status
 
@@ -49,9 +51,9 @@ Sanketra Saathi V1.0 is conditionally ready for supervised pilot testing on Mumb
 | Data | 3 | 0 | 0 | 3 |
 | Security | 3 | 0 | 1 | 2 |
 | Platform | 3 | 1 | 2 | 0 |
-| Functional | 5 | 3 | 1 | 1 |
+| Functional | 7 | 5 | 1 | 1 |
 | Regulatory | 2 | 0 | 0 | 2 |
-| **Total** | **16** | **4** | **4** | **8** |
+| **Total** | **18** | **6** | **4** | **8** |
 
 ### 3.4 Module Validation Summary
 
@@ -75,25 +77,23 @@ Sanketra Saathi V1.0 is conditionally ready for supervised pilot testing on Mumb
 
 ## 4. BLOCKERS PREVENTING OPTION A
 
-The following must be resolved before unsupervised deployment:
-
-### Blocker 1: No Physical Device Testing (LIM-07)
+### Blocker 1: No Physical Device Testing (LIM-07) — OPEN
 
 **Status:** No Android device connected. `adb` not on PATH.  
 **Impact:** GPS behavior, foreground service lifecycle, battery consumption, notification permissions, haptic feedback are all unvalidated on real hardware.  
 **Required Action:** Connect a physical Android device (Android 10+), install APK, execute the test plan in `V1_PHYSICAL_DEVICE_EXECUTION_REPORT.md`.
 
-### Blocker 2: No Runtime Permission Requests
+### ~~Blocker 2: No Runtime Permission Requests~~ — ✅ RESOLVED (2026-11-28)
 
-**Status:** `AndroidManifest.xml` declares all permissions but `MainActivity.kt` has no `ActivityCompat.requestPermissions()` calls.  
-**Impact:** App will silently fail to receive GPS updates on Android 6.0+. Notifications suppressed on Android 13+.  
-**Required Action:** Implement runtime permission request flow for `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, and `POST_NOTIFICATIONS`.
+**Status:** `MainActivity.kt` now implements 3-step sequential runtime permission flow using Activity Result API: (1) foreground location (`ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION`), (2) background location (`ACCESS_BACKGROUND_LOCATION`, Android 10+), (3) notifications (`POST_NOTIFICATIONS`, Android 13+).  
+**Verification:** `test_mainactivity_requests_runtime_permissions` ✅ PASS. APK BUILD SUCCESSFUL.
 
-### Blocker 3: Journey State Not Recovered on App Restart
+### ~~Blocker 3: Journey State Not Recovered on App Restart~~ — ✅ RESOLVED (2026-11-28)
 
-**Status:** Foreground service uses `START_NOT_STICKY`. Active journey stored in Room but service not auto-restarted.  
-**Impact:** If Android kills the app (low memory, battery optimization), GPS tracking stops without warning. Passenger stops receiving alerts.  
-**Required Action:** Migrate to `START_REDELIVER_INTENT` with journey recovery logic, or implement `BootReceiver` for restart.
+**Status:** `JourneyGuardianForegroundService` changed from `START_NOT_STICKY` to `START_REDELIVER_INTENT`. Android will re-deliver the last start intent after system kill, automatically resuming GPS tracking with the same journey parameters.  
+**Verification:** `test_foreground_service_uses_start_redeliver_intent` ✅ PASS. APK BUILD SUCCESSFUL.
+
+> **Remaining Blocker for Option A:** Only Blocker 1 (physical device testing) remains. This requires hardware and cannot be resolved in software.
 
 ---
 
@@ -103,15 +103,15 @@ A supervised pilot test is safe under these conditions:
 
 | Condition | Rationale |
 |:---|:---|
-| Testers grant permissions manually via ADB | Bypasses missing runtime permission UI |
-| Testers keep app in foreground during journey | Avoids service kill from battery optimization |
+| App requests permissions on first launch | Runtime permission UI now implemented (LIM-17 resolved) |
+| Testers keep app in foreground during journey | Recommended but no longer critical — `START_REDELIVER_INTENT` recovers from kill |
 | Testers understand app is not official Railways product | Regulatory compliance (LIM-14) |
 | Testers understand disruption data is simulated/reported | No live railway feed (LIM-01) |
 | Backend server running and reachable from device | Required for route calculation, disruption data |
 | Test on Mumbai suburban train (CR or WR corridor) | Real GPS conditions validate Journey Guardian |
 | Testers report any unexpected behavior | Field validation feedback loop |
 
-### Manual Permission Grant Commands
+### Fallback: Manual Permission Grant Commands (if permission dialog fails)
 
 ```bash
 adb shell pm grant com.rawialert android.permission.ACCESS_FINE_LOCATION

@@ -47,11 +47,11 @@
 
 | Test Suite | Count | Result | Timestamp |
 | :--- | :---: | :---: | :--- |
-| Backend pytest (`tests/backend/`) | 92 | ✅ ALL PASS | 2026-11-22T06:20 |
-| Android algorithm mirror (`tests/android_logic_validation.py`) | 6 | ✅ ALL PASS | 2026-11-22T06:20 |
-| Android `compileDebugKotlin` | - | ✅ BUILD SUCCESSFUL | 2026-11-22 |
-| Android `assembleDebug` | - | ✅ BUILD SUCCESSFUL (18.6 MB APK) | 2026-11-22 |
-| **Total Tests** | **98** | **✅ ALL PASS** | |
+| Backend pytest (`tests/backend/`) | 93 | ✅ ALL PASS | 2026-11-28T04:09 |
+| Android algorithm mirror (`tests/android_logic_validation.py`) | 6 | ✅ ALL PASS | 2026-11-28T04:07 |
+| Android `compileDebugKotlin` | - | ✅ BUILD SUCCESSFUL | 2026-11-28 |
+| Android `assembleDebug` | - | ✅ BUILD SUCCESSFUL (18.6 MB APK) | 2026-11-28 |
+| **Total Tests** | **99** | **✅ ALL PASS** | |
 
 ---
 
@@ -100,3 +100,4 @@
 - **2026-11-10T08:30: M10 COMPLETE:** BuildConfig environment switching, all 6 reports generated, APK built, final regression 50/50 pass.
 - **2026-11-17: POST-AUDIT IMPROVEMENTS (commit `5811971`):** Dynamic route confidence scoring (LIM-13 resolved), CORS env-var origins, health import cleanup, HTTP error fallback in RailwayRepository, SmartBoardingScreen loading indicator, SimulationScreen error card, DisruptionsScreen cache timestamps, ViewModel error handling. 5 new confidence tests added (backend: 49, combined: 55). Known limitations: 3 resolved (LIM-08, LIM-11, LIM-13), 12 remaining.
 - **2026-11-22: FIELD VALIDATION PHASE (commit `3d75c72`):** GPS arrival accuracy guard bug discovered and fixed (LIM-16 added and resolved). 43 new field validation tests added covering scenarios A–L (journey completion, GPS edge cases, missed stops, wrong direction, fast/slow patterns, disruptions, conflicting reports, offline, restart, stale data, safety invariants, performance). Total tests: 92 backend + 6 Android = 98. 10 new validation documents created. Full limitations triage: 4 resolved, 4 open, 8 deferred/by-design. Pilot readiness decision: B — Conditionally ready for supervised pilot testing.
+- **2026-11-28: BLOCKER RESOLUTION:** Two of three Option-A blockers resolved in code. (1) Runtime permission requests implemented in MainActivity.kt — 3-step sequential flow: foreground location → background location (Android 10+) → notifications (Android 13+). (2) Journey restart recovery: JourneyGuardianForegroundService changed from START_NOT_STICKY to START_REDELIVER_INTENT. 1 new regression test added. Total tests: 93 backend + 6 Android = 99. Only remaining Option-A blocker: physical device testing (hardware required).

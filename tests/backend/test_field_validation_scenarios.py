@@ -471,9 +471,11 @@ class TestScenarioJ:
         assert engine.overshoots == 0
         assert engine.latched is False
 
-    def test_foreground_service_uses_start_not_sticky(self):
-        """Service returns START_NOT_STICKY — Android won't auto-restart it.
-        This is a code-level assertion verified by reading the source."""
+    def test_foreground_service_uses_start_redeliver_intent(self):
+        """Service returns START_REDELIVER_INTENT — Android will re-deliver the last
+        intent if the service is killed, enabling automatic journey recovery.
+        Previously used START_NOT_STICKY which lost the active journey on kill.
+        Changed during field validation to fix journey restart blocker."""
         import re
         service_path = os.path.join(
             os.path.dirname(__file__), "..", "..", "android", "app", "src", "main",
@@ -481,7 +483,25 @@ class TestScenarioJ:
         )
         with open(service_path, "r", encoding="utf-8") as f:
             source = f.read()
-        assert "START_NOT_STICKY" in source
+        assert "START_REDELIVER_INTENT" in source
+
+    def test_mainactivity_requests_runtime_permissions(self):
+        """MainActivity must request runtime permissions for location and notifications.
+        Without this, the app silently fails to receive GPS on Android 6.0+ and
+        notifications are suppressed on Android 13+."""
+        activity_path = os.path.join(
+            os.path.dirname(__file__), "..", "..", "android", "app", "src", "main",
+            "java", "com", "rawialert", "ui", "MainActivity.kt"
+        )
+        with open(activity_path, "r", encoding="utf-8") as f:
+            source = f.read()
+        # Verify runtime permission request infrastructure exists
+        assert "ACCESS_FINE_LOCATION" in source, "Must request ACCESS_FINE_LOCATION at runtime"
+        assert "ACCESS_BACKGROUND_LOCATION" in source, "Must request ACCESS_BACKGROUND_LOCATION at runtime"
+        assert "POST_NOTIFICATIONS" in source, "Must request POST_NOTIFICATIONS for Android 13+"
+        assert "registerForActivityResult" in source, "Must use Activity Result API for permissions"
+        assert "requestLocationPermissions" in source or "requestPermissions" in source, \
+            "Must have permission request method"
 
 
 # =============================================================================
