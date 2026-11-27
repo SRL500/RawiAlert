@@ -1,6 +1,6 @@
 # V1.0 PHYSICAL DEVICE EXECUTION REPORT
 
-## Product: Sanketra Saathi (संकेत साथी)
+## Product: RawiAlert
 ## Date: 2026-11-20
 ## ADB Status: NOT AVAILABLE
 ## Connected Devices: NONE

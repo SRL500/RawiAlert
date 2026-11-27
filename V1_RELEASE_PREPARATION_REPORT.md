@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 RELEASE PREPARATION REPORT
+# RAWIALERT — V1.0 RELEASE PREPARATION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Baseline Commit:** `e600946`  
 **Report Date:** 2026-11-10  
@@ -124,7 +124,7 @@ See `V1_KNOWN_LIMITATIONS.md` for full details. Key items:
 
 ### VERDICT: CONDITIONAL PASS FOR CONTROLLED PILOT
 
-Sanketra Saathi V1.0 is **ready for controlled pilot testing** under the following conditions:
+RawiAlert V1.0 is **ready for controlled pilot testing** under the following conditions:
 
 1. **Physical device validation** must be completed before public distribution
 2. **Demonstration data must be clearly labelled** in all user communications

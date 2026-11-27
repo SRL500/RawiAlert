@@ -1,6 +1,6 @@
 # V1.0 REMAINING LIMITATIONS TRIAGE
 
-## Product: Sanketra Saathi (संकेत साथी)
+## Product: RawiAlert
 ## Repository: RawiAlert
 ## Triage Date: 2026-11-20
 ## Baseline: `be84c13` (pre-triage)

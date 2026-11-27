@@ -1,6 +1,6 @@
 # V1.0 DISRUPTION ENGINE VALIDATION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Validation Date:** 2026-11-22  
 **Baseline Commit:** `3d75c72`  

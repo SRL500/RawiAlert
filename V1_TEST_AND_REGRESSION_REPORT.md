@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 TEST AND REGRESSION REPORT
+# RAWIALERT — V1.0 TEST AND REGRESSION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Baseline Commit:** `e600946` → Updated through `3d75c72`  
 **Report Date:** 2026-11-10 (Updated 2026-11-22)  

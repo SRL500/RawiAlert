@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 RAILWAY DATA INTEGRATION REPORT
+# RAWIALERT — V1.0 RAILWAY DATA INTEGRATION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Report Date:** 2026-11-10
 
@@ -114,4 +114,4 @@ Static baseline disruptions are included for demonstration and testing purposes.
 | Simulation scenarios | ⚠️ Synthetic | Based on historically plausible events |
 
 > [!IMPORTANT]
-> Sanketra Saathi is **NOT** an official Indian Railways application. It does not source live data from Indian Railways systems. All data marked as OFFICIAL or VERIFIED_FEED in V1.0 is demonstration data. This distinction must be maintained in all user-facing communications.
+> RawiAlert is **NOT** an official Indian Railways application. It does not source live data from Indian Railways systems. All data marked as OFFICIAL or VERIFIED_FEED in V1.0 is demonstration data. This distinction must be maintained in all user-facing communications.

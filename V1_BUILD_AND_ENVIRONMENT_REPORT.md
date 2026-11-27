@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 BUILD AND ENVIRONMENT REPORT
+# RAWIALERT — V1.0 BUILD AND ENVIRONMENT REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Historical Codename:** RawiAlert  
 **Milestone:** Milestone 1 Completed / Milestone 2 Initiated  
 **Date:** 2026-11-09  

@@ -1,6 +1,6 @@
 # V1.0 Physical Device Test Plan
 
-## Product: Sanketra Saathi (संकेत साथी)
+## Product: RawiAlert
 ## Repository: RawiAlert
 ## Version: V1.0 Pilot Readiness
 ## Date: 2026-11-10
@@ -10,7 +10,7 @@
 ## 1. SCOPE
 
 This document defines the empirical physical device test protocol for validating
-Sanketra Saathi V1.0 on real Android hardware along Mumbai suburban railway corridors.
+RawiAlert V1.0 on real Android hardware along Mumbai suburban railway corridors.
 
 > [!IMPORTANT]
 > This plan documents what MUST be tested on a physical device.
@@ -50,7 +50,7 @@ Sanketra Saathi V1.0 on real Android hardware along Mumbai suburban railway corr
 
 ### TC-01: Cold Start Without Internet
 1. Enable airplane mode before launching app
-2. Launch Sanketra Saathi
+2. Launch RawiAlert
 3. Verify: Station list populates from Room (20 offline stations)
 4. Verify: Smart Boarding screen loads with station dropdowns
 5. Verify: No crash, no blank screen

@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 OFFLINE RELIABILITY REPORT
+# RAWIALERT — V1.0 OFFLINE RELIABILITY REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Report Date:** 2026-11-10
 
@@ -8,7 +8,7 @@
 
 ## 1. Offline-First Architecture
 
-Sanketra Saathi is designed as an **offline-first** application. Core journey assistance functionality works without internet connectivity.
+RawiAlert is designed as an **offline-first** application. Core journey assistance functionality works without internet connectivity.
 
 ### 1.1 Feature Availability Matrix
 

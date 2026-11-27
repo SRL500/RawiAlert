@@ -1,6 +1,6 @@
-# SANKETRA SAATHI (संकेत साथी) — V1.0 PILOT READINESS MASTER TRACKER
+# RAWIALERT — V1.0 PILOT READINESS MASTER TRACKER
 
-**Product Name:** Sanketra Saathi (संकेत साथी)  
+**Product Name:** RawiAlert  
 **Historical Repository Codename:** RawiAlert  
 **Baseline Verification Commit:** `e600946` (Phase 8 Independent Verification Baseline)  
 **Execution Lead:** Senior Product Engineering Team (Android, Backend, Railway Systems, Security, UI/UX, QA, DevOps)  
@@ -19,7 +19,7 @@
 | **Milestone 3** | Journey Guardian Improvements | P2 | ✅ COMPLETE | Dynamic origin/destination selector, corridor badge | DEF-05 |
 | **Milestone 4** | Passenger Report Security & Attestation | P2 | ✅ COMPLETE | `V1_SECURITY_REMEDIATION_REPORT.md`, Rate limiting, attestation | DEF-06 |
 | **Milestone 5** | Railway Data & Source-Aware Disruption Integration | P2 | ✅ COMPLETE | `V1_RAILWAY_DATA_INTEGRATION_REPORT.md`, source categories | - |
-| **Milestone 6** | UI/UX Product Refinement | P2 | ✅ COMPLETE | Sanketra Saathi branding, trilingual, deprecation fixes | DEF-04, DEF-07 |
+| **Milestone 6** | UI/UX Product Refinement | P2 | ✅ COMPLETE | RawiAlert branding, trilingual, deprecation fixes | DEF-04, DEF-07 |
 | **Milestone 7** | Offline-First Reliability Verification | P2 | ✅ COMPLETE | `V1_OFFLINE_RELIABILITY_REPORT.md`, GPS filtering, Room prepopulation | - |
 | **Milestone 8** | Automated Testing & Regression Suite | P1 | ✅ COMPLETE | `V1_TEST_AND_REGRESSION_REPORT.md`, 49 backend + 6 Android = 55 tests | - |
 | **Milestone 9** | Physical & Supervised Device Validation Protocol | P1 | ⚠️ BLOCKED | `V1_PHYSICAL_DEVICE_TEST_PLAN.md`, no device connected | DEF-02 |
@@ -93,7 +93,7 @@
 - **2026-11-09T09:00: M3 COMPLETE:** JourneyGuardianScreen dynamic origin/destination selectors. DEF-05 resolved.
 - **2026-11-09T11:00: M4 COMPLETE:** Rate limiting, attestation tokens, Sybil defense, input validation. DEF-06 resolved.
 - **2026-11-09T14:00: M5 COMPLETE:** Source categories on disruptions, simulation scenario ID fix.
-- **2026-11-10T03:00: M6 COMPLETE:** Sanketra Saathi branding, trilingual strings. Deprecation warnings fixed (menuAnchor, AutoMirrored icons).
+- **2026-11-10T03:00: M6 COMPLETE:** RawiAlert branding, trilingual strings. Deprecation warnings fixed (menuAnchor, AutoMirrored icons).
 - **2026-11-10T03:30: M7 COMPLETE:** Offline reliability verified — Room prepopulation, GPS filtering (50m), cache fallbacks.
 - **2026-11-10T04:00: M8 COMPLETE:** 9 new security tests added, total 44 backend + 6 Android = 50 tests all pass.
 - **2026-11-10T04:30: M9 BLOCKED:** Physical device test plan created. DEF-02: no device connected (`adb devices` empty).

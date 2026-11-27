@@ -1,4 +1,6 @@
 # PHASE 8: INDEPENDENT EVIDENCE-BASED VERIFICATION AUDIT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Project:** Sanketra Saathi  
 **Historical Repository Codename:** RawiAlert  
 **Audit Phase:** Phase 8 — Independent Verification & Final Acceptance Audit  

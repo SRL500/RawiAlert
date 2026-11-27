@@ -1,6 +1,6 @@
 # V1.0 SECURITY AND PRIVACY REVIEW
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Review Date:** 2026-11-22  
 **Baseline Commit:** `3d75c72`  

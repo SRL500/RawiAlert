@@ -1,6 +1,6 @@
 # V1.0 FIELD VALIDATION MASTER REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Validation Period:** 2026-11-20 to 2026-11-22  
 **HEAD Commit (pre-validation):** `be84c13`  
@@ -11,7 +11,7 @@
 
 ## 1. EXECUTIVE SUMMARY
 
-A comprehensive field validation exercise was conducted on the Sanketra Saathi V1.0 codebase to assess readiness for supervised real-world pilot testing on Mumbai suburban railways. The validation covered all 5 core modules across 13 assessment areas.
+A comprehensive field validation exercise was conducted on the RawiAlert V1.0 codebase to assess readiness for supervised real-world pilot testing on Mumbai suburban railways. The validation covered all 5 core modules across 13 assessment areas.
 
 ### Key Outcomes
 

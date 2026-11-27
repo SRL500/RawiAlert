@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — DEVELOPMENT SETUP GUIDE
+# RAWIALERT — DEVELOPMENT SETUP GUIDE
 
-**Product Name:** Sanketra Saathi (संकेत साथी)  
+**Product Name:** RawiAlert  
 **Historical Codename:** RawiAlert  
 **Document Version:** 1.0.0 (V1.0 Pilot Readiness)  
 **Last Updated:** 2026-11-09  

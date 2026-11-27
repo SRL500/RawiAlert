@@ -1,4 +1,6 @@
 # PHASE 8: TEST REPRODUCTION AND PERFORMANCE BENCHMARK REPORT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Project:** Sanketra Saathi (RawiAlert)  
 **Audit Component:** QA, Automation & Empirical Benchmark Reproduction  
 **Lead Auditor:** QA & Automation Engineer, Performance & Reliability Engineer  

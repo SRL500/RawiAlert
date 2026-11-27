@@ -1,4 +1,6 @@
 # PHASE 8: SECURITY, PRIVACY, AND ANTI-SPOOFING REASSESSMENT REPORT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Project:** Sanketra Saathi (RawiAlert)  
 **Audit Component:** Backend API Security, Passenger Location Privacy & Crowdsourcing Integrity  
 **Lead Auditor:** Backend & API Security Engineer, Privacy and Data Protection Auditor  

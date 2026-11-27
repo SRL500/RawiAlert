@@ -1,4 +1,6 @@
 # PHASE 4: RAILWAY DATA AUTHENTICITY AND OPERATIONAL VALIDATION AUDIT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Production Name:** Sanketra Saathi  
 **Historical Codename:** RawiAlert  
 **Repository Branch:** `main`  

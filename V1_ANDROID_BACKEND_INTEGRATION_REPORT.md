@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — V1.0 ANDROID-BACKEND INTEGRATION REPORT
+# RAWIALERT — V1.0 ANDROID-BACKEND INTEGRATION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Report Date:** 2026-11-10
 
@@ -57,7 +57,7 @@ debug {
     buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8000/api/v1/\"")
 }
 release {
-    buildConfigField("String", "API_BASE_URL", "\"https://api.sanketrasaathi.app/api/v1/\"")
+    buildConfigField("String", "API_BASE_URL", "\"https://api.rawialert.app/api/v1/\"")
 }
 
 // RailwayRepository.kt

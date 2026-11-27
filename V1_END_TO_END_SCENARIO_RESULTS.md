@@ -1,6 +1,6 @@
 # V1.0 END-TO-END SCENARIO RESULTS
 
-## Product: Sanketra Saathi (संकेत साथी)
+## Product: RawiAlert
 ## Test Date: 2026-11-20
 ## Test Environment: Python 3.11.9, pytest 9.2.0, Windows (automated)
 ## Test File: `tests/backend/test_field_validation_scenarios.py`

@@ -1,4 +1,6 @@
 # PHASE 7: FINAL RELEASE READINESS AND INDEPENDENT ACCEPTANCE AUDIT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Production Name:** Sanketra Saathi  
 **Historical Codename:** RawiAlert  
 **Repository Branch:** `main`  

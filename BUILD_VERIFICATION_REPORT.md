@@ -1,6 +1,6 @@
-# SANKETRA SAATHI — BUILD VERIFICATION REPORT
+# RAWIALERT — BUILD VERIFICATION REPORT
 
-**Product Name:** Sanketra Saathi (संकेत साथी)  
+**Product Name:** RawiAlert  
 **Historical Codename:** RawiAlert  
 **Verification Date:** 2026-11-09  
 **Auditor/Engineer:** DevOps & Build Pipeline Lead  

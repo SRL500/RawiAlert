@@ -1,6 +1,6 @@
 # V1.0 PILOT READINESS DECISION
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Decision Date:** 2026-11-22  
 **HEAD Commit:** `3d75c72`  
@@ -22,7 +22,7 @@
 
 ## **B — CONDITIONALLY READY FOR SUPERVISED PILOT TESTING**
 
-Sanketra Saathi V1.0 is conditionally ready for supervised pilot testing on Mumbai suburban railway with informed testers who understand the application's limitations.
+RawiAlert V1.0 is conditionally ready for supervised pilot testing on Mumbai suburban railway with informed testers who understand the application's limitations.
 
 ---
 

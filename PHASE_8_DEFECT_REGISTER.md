@@ -1,4 +1,6 @@
 # PHASE 8: COMPREHENSIVE DEFECT REGISTER
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Project:** Sanketra Saathi (RawiAlert)  
 **Audit Phase:** Phase 8 — Independent Verification & Acceptance Triage  
 **Date:** 2026-11-09  

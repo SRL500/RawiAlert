@@ -1,6 +1,6 @@
-# SANKETRA SAATHI (संकेत साथी) — V1.0 IMPLEMENTATION ROADMAP
+# RAWIALERT — V1.0 IMPLEMENTATION ROADMAP
 
-**Product Name:** Sanketra Saathi (संकेत साथी)  
+**Product Name:** RawiAlert  
 **Historical Repository Codename:** RawiAlert  
 **Target Milestone:** V1.0 Pilot Readiness  
 **Lead Architecture Team:** Senior Product Engineering Team  
@@ -9,7 +9,7 @@
 
 ## 1. Roadmap Architecture
 
-The implementation follows a strictly phased engineering methodology to transition the Sanketra Saathi system from an audited engineering prototype to a fully integrated, physically testable, reliable product.
+The implementation follows a strictly phased engineering methodology to transition the RawiAlert system from an audited engineering prototype to a fully integrated, physically testable, reliable product.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # V1.0 OFFLINE-FIRST FIELD VALIDATION REPORT
 
-**Product:** Sanketra Saathi (संकेत साथी)  
+**Product:** RawiAlert  
 **Repository Codename:** RawiAlert  
 **Validation Date:** 2026-11-22  
 **Baseline Commit:** `3d75c72`  
@@ -10,7 +10,7 @@
 
 ## 1. OFFLINE-FIRST ARCHITECTURE
 
-Sanketra Saathi is designed to function without internet connectivity for core features. The offline strategy uses a layered data approach:
+RawiAlert is designed to function without internet connectivity for core features. The offline strategy uses a layered data approach:
 
 ```
 ┌─────────────────────────────────────────────┐

@@ -1,4 +1,6 @@
 # SANKETRA SAATHI V1.0 — FINAL INDEPENDENT ACCEPTANCE REPORT
+
+> **Note:** The product was subsequently renamed to **RawiAlert**. References to "Sanketra Saathi" in this historical document reflect the product identity at the time of the audit.
 **Project Name:** Sanketra Saathi (संकल्प / संकेत - संकेतसाथी)  
 **Historical Codename:** RawiAlert  
 **Audit Stage:** Phase 8 — Independent Verification & Final Acceptance Gate  

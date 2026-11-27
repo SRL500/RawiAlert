@@ -1,6 +1,6 @@
 # V1.0 Known Limitations
 
-## Product: Sanketra Saathi (संकेत साथी)
+## Product: RawiAlert
 ## Repository: RawiAlert
 ## Version: V1.0 Pilot Readiness
 ## Date: 2026-11-10
@@ -47,7 +47,7 @@
 
 | ID | Limitation | Impact | Mitigation Path |
 |----|-----------|--------|-----------------|
-| LIM-14 | **Not an official Indian Railways application.** Sanketra Saathi is an independent research project. It does not represent, is not affiliated with, and is not endorsed by Indian Railways, Central Railway, Western Railway, or any government authority. | Must not display official railway branding or claim official status. | Disclaimer is coded into the app. All data sources are attributed. |
+| LIM-14 | **Not an official Indian Railways application.** RawiAlert is an independent research project. It does not represent, is not affiliated with, and is not endorsed by Indian Railways, Central Railway, Western Railway, or any government authority. | Must not display official railway branding or claim official status. | Disclaimer is coded into the app. All data sources are attributed. |
 | LIM-15 | **No track-walking recommendations.** The routing engine never suggests walking along railway tracks. All interchange transfers use official footbridges, skywalks, or metro connections. | Safety-first design. | Enforced by test: `test_safety_never_suggests_track_walking`. |
 
 ---
